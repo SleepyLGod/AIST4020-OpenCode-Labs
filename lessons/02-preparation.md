@@ -62,7 +62,9 @@ Open [#14]({{ '/downloads/lab1-trace-demo.html' | relative_url }}#/session/ses_e
 
 [![#14 Request: Raw request and the beginning of the request body]({{ '/assets/lab-02/03.png' | relative_url }})]({{ '/assets/lab-02/03.png' | relative_url }}){:target="_blank" rel="noopener"}
 
-In **#14–#20**, one user request led to several model turns, coordinated by the **OpenCode program**. **How does OpenCode connect these turns? What goes into each model request, what triggers the next turn, and when does OpenCode stop and return control to you?**
+In **#14–#20**, one user request led to several model turns, coordinated by the **OpenCode program**.
+
+**How do OpenCode's components work together to prepare each model request, execute tools, and decide whether to continue or return control to you?**
 
 <details markdown="1">
 <summary>1.2 Source Code (Optional Download)</summary>

@@ -18,154 +18,29 @@ First, look at OpenCode's next request: [**#15 → Request → Raw request → R
   </a>
 </div>
 
-1. `"role": "assistant"`: OpenCode includes the model's #14 reply. Its `tool_calls` array contains both tool calls: write `chunk_pdfs.py` (**A**) and write `test_chunk_pdfs.py` (**B**).
-2. `"role": "tool"`: OpenCode reports `Created file successfully: chunk_pdfs.py` in `content`. Its `tool_call_id` matches the first call's `id` (**A**).
-3. `"role": "tool"`: OpenCode reports `Created file successfully: test_chunk_pdfs.py`. Its `tool_call_id` matches the second call's `id` (**B**).
+- **Assistant message (1).** OpenCode includes the model's response from #14 as an `assistant` message. Its `tool_calls` array field contains the two `write` calls: `chunk_pdfs.py` (**A**) and `test_chunk_pdfs.py` (**B**).
+- **[Tool results]({{ '/lessons/harness-engineering/overview/#harness-flow' | relative_url }}) (2 and 3).** Each `tool` message contains a write result in `content`, such as "`Created file successfully: chunk_pdfs.py`" mentioned in [Section 4]({{ '/lessons/harness-engineering/tool-execution/#42-permission-before-execution' | relative_url }}). Its `tool_call_id` matches the corresponding call's `id`, as marked by **A** and **B**.
 
-## 5.1 Save Results and Build Messages
-{: #51-add-tool-results-to-the-next-request}
+<span id="51-add-tool-results-to-the-next-request"></span>
+<span id="51-save-results-and-build-messages"></span>
 
-These entries come from OpenCode's saved calls and results. After each write, [`packages/core/src/session/message-updater.ts`](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/message-updater.ts#L345) saves the result in the record for that call.
+## 5.1 Keeping Calls and Results
 
-When preparing #15, [`packages/core/src/session/runner/to-llm-message.ts`](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/runner/to-llm-message.ts#L119) converts the saved calls with `toolCall()`. Its `toolResult()` function below reads each call's result: `tool` is the saved record, `tool.state.content` holds the result, and `tool.id` is the call ID:
+After each write, OpenCode's [SessionMessageUpdater](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/message-updater.ts#L345) records the result alongside the original tool call in the session's message history. Keeping the calls and results is part of **memory**; including them in the next model request connects that memory to **context management**, both introduced in [Section 2]({{ '/lessons/harness-engineering/overview/' | relative_url }}).
 
-{% raw %}
-```typescript
-const toolResult = (tool: SessionMessage.AssistantTool, providerMetadata: ProviderMetadata | undefined) => {
-  if (tool.state.status === "completed") {
-    // ...
-    const content = tool.state.content
-    const single = content.length === 1 ? content[0] : undefined
-    return ToolResultPart.make({
-      id: tool.id,
-      name: tool.name,
-      result:
-        single?.type === "text"
-          ? { type: "text" as const, value: single.text }
-          : { type: "content" as const, value: content },
-      // ...
-    })
-  }
-  // ...
-}
-```
-{% endraw %}
+When preparing #15, OpenCode reads the saved message history through [SessionStore](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/store.ts#L188) and [converts the calls and results into request messages](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/runner/to-llm-message.ts#L119). Each result keeps its original call ID as [`tool_call_id`](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/ai/src/protocols/openai-chat.ts#L451), so the model can match it to the corresponding call, as shown by A and B above.
 
-Next, [`packages/ai/src/protocols/openai-chat.ts`](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/ai/src/protocols/openai-chat.ts#L451) puts both calls in the `assistant` message's `tool_calls` array and builds a `tool` message for each result. Below, the call ID becomes `tool_call_id` and the result text becomes `content`:
+<span id="52-start-the-next-model-turn"></span>
 
-{% raw %}
-```typescript
-const toolMessage = (toolCallID: string, text: string, cacheControl: OpenAIChatCacheControl | undefined) => ({
-  role: "tool" as const,
-  tool_call_id: toolCallID,
-  content: cacheControl === undefined ? text : [{ type: "text" as const, text, cache_control: cacheControl }],
-})
-```
-{% endraw %}
+## 5.2 Continuing Without a New Prompt
 
-## 5.2 Start the Next Model Turn
+OpenCode not only runs the model's requested tools and saves their results; it also sends those results back to the model automatically so the task can continue without another user prompt.
 
-Why does OpenCode call the model again without another user prompt? The model asked for two writes, so OpenCode needs another turn to give it the results. In [`packages/core/src/session/runner/publish-llm-event.ts`](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/runner/publish-llm-event.ts#L649), those local tool calls set `needsContinuation` to `true`:
-
-{% raw %}
-```typescript
-needsContinuation: Iterable.some(
-  tools.values(),
-  (tool) => !tool.providerExecuted && (tool.called || tool.settled),
-),
-```
-{% endraw %}
-
-Once [both writes finish](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/runner/step.ts#L151), [`runStep()` in `packages/core/src/session/runner/llm.ts`](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/runner/llm.ts#L288) returns `outcome.needsContinuation`: `true` for #14.
-
-<details markdown="1">
-<summary>How runStep() returns the flag</summary>
-
-`Completed` means this step has finished. The value it returns says whether another step is needed:
-
-{% raw %}
-```typescript
-const completed = yield* SessionStep.Outcome.$match(outcome, {
-  Completed: Effect.fnUntraced(function* (outcome) {
-    // ...
-    return outcome.needsContinuation
-  }),
-  // ...
-})
-if (completed !== undefined) return completed
-```
-{% endraw %}
-
-</details>
-
-The [`while` loop](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/runner/llm.ts#L185) stores the value returned by `runStep()` in `continuing`:
-
-{% raw %}
-```typescript
-while (true) {
-  const next = yield* advanceToStep()
-  if (next._tag !== "Ready") return next
-  continuing = yield* runStep(next.context, step)
-  // ...
-  force = false
-  // ...
-}
-```
-{% endraw %}
-
-After `runStep()` finishes handling #14, execution goes back to the top of `while`. Before OpenCode sends #15, [`advanceToStep()` in `llm.ts`](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/runner/llm.ts#L159) checks whether to stop:
-{: #loop-exit-check}
-
-{% raw %}
-```typescript
-if (!force && !continuing && (!pending || (pending.delivery === "queue" && promotable === "steer")))
-  return DrainResult.Complete()
-// ...
-return { _tag: "Ready" as const, context: yield* context.load(selected) }
-```
-{% endraw %}
-
-Stopping requires `!continuing`. With `continuing` still true, OpenCode returns `Ready` and calls [`runStep()`](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/runner/llm.ts#L226) again without waiting for you. It builds the request as in Section 3, now with the model's two write calls and their results. [`llm.stream()` in `packages/core/src/session/runner/step.ts`](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/runner/step.ts#L99) sends it as **#15 Request**.
-
-<details markdown="1">
-<summary>Request preparation inside runStep()</summary>
-
-Source excerpt from `packages/core/src/session/runner/llm.ts`. For #15, the step limit is not reached, so `primary()` uses `transcript.messages`:
-
-{% raw %}
-```typescript
-const transcript = SessionModelRequest.baseTranscript({
-  // ...
-  messages: loaded.messages,
-})
-const prepared = yield* context.request
-  .primary({
-    // ...
-    system: transcript.system,
-    messages: stepLimitReached
-      ? [...transcript.messages, Message.assistant(MAX_STEPS_PROMPT)]
-      : transcript.messages,
-    // ...
-  })
-  .pipe(
-    // ...
-  )
-const outcome = yield* steps.attempt({
-  // ...
-  prepared: {
-    ...prepared,
-    // ...
-  },
-  // ...
-})
-```
-{% endraw %}
-
-</details>
+[SessionRunnerLLM](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/runner/llm.ts#L185) continues the **agentic loop** when the current turn includes [tool calls handled by OpenCode](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/runner/publish-llm-event.ts#L649). After [#14's response and both writes finish](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/runner/step.ts#L136), it repeats the request preparation from [Section 3]({{ '/lessons/harness-engineering/model-request/#35-building-and-sending-the-request' | relative_url }}) with the updated message history. [SessionStep](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/runner/step.ts#L99) then sends request #15, following the [return arrow in the diagram]({{ '/lessons/harness-engineering/overview/#harness-flow' | relative_url }}).
 
 ## 5.3 The Loop Continues
 
-For example, in [#15]({{ '/downloads/lab1-trace-demo.html' | relative_url }}#/session/ses_e3b26034dffevfCDf3plyBVSPC/record/15){:target="_blank" rel="noopener"} **→ Response → Raw response**, the model asks OpenCode to run the tests with the `shell` tool:
+The agentic loop continues as the model requests further tool calls. For example, in [#15]({{ '/downloads/lab1-trace-demo.html' | relative_url }}#/session/ses_e3b26034dffevfCDf3plyBVSPC/record/15){:target="_blank" rel="noopener"} **→ Response → Raw response**, it asks OpenCode to run the tests with the `shell` tool:
 
 [![#15 Raw response: shell call and test command]({{ '/assets/lab-02/15.png' | relative_url }})]({{ '/assets/lab-02/15.png' | relative_url }}){:target="_blank" rel="noopener"}
 
@@ -182,9 +57,10 @@ Here is the end of [#20]({{ '/downloads/lab1-trace-demo.html' | relative_url }}#
 
 [![#20 Raw response: report text highlighted, with finish_reason stop marked separately]({{ '/assets/lab-02/18-highlighted.png' | relative_url }})]({{ '/assets/lab-02/18-highlighted.png' | relative_url }}){:target="_blank" rel="noopener"}
 
-The red boxes show how the terminal line was built: one `delta.content` value contains `chunk_pdf`, and the next continues with `s.py`. OpenCode [joins the text in order](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/runner/publish-llm-event.ts#L451), so you see `chunk_pdfs.py` in the report. The final highlighted field is `finish_reason: "stop"`, rather than `"tool_calls"` as in [#14]({{ '/downloads/lab1-trace-demo.html' | relative_url }}#/session/ses_e3b26034dffevfCDf3plyBVSPC/record/14){:target="_blank" rel="noopener"}.
+Unlike #14's two `write` calls, #20 returns a report, with no tool calls in its full response. The highlighted `delta.content` values make up the "Files created" line shown in the terminal above. The final highlighted field is `finish_reason: "stop"`, rather than `"tool_calls"` as in [#14]({{ '/downloads/lab1-trace-demo.html' | relative_url }}#/session/ses_e3b26034dffevfCDf3plyBVSPC/record/14){:target="_blank" rel="noopener"}.
 
-The full #20 response contains no tool calls ([diagram step 5B]({{ '/lessons/harness-engineering/overview/#harness-flow' | relative_url }})), so `runStep()` returns `false`. No user input is pending and `force` is already `false`, so the [check in Section 5.2](#loop-exit-check) returns `Complete`. OpenCode does not start #21.
+With no new tool results to send back and no pending user input in this run, [SessionRunnerLLM](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/runner/llm.ts#L159) ends the loop and waits for your next prompt instead of sending #21 ([diagram step 5B]({{ '/lessons/harness-engineering/overview/#harness-flow' | relative_url }})).
+{: #loop-exit-check}
 
 ## References
 
