@@ -1,0 +1,31 @@
+{
+  "repository": "https://github.com/anomalyco/opencode",
+  "version": "v2.2.0",
+  "commit": "1097e2668b1e08ad63bdf0b1c4860b9bc01e420c",
+  "files": [
+    "packages/core/src/session/runner/prompt/system.txt",
+    "packages/core/src/session/system-prompt.ts",
+    "packages/core/src/config/plugin/instruction.ts",
+    "packages/core/src/instruction-discovery.ts",
+    "packages/core/src/plugin/identity.ts",
+    "packages/core/src/instructions/builtins.ts",
+    "packages/core/src/tool/plugin/opencode.ts",
+    "packages/core/src/plugin/plan.ts",
+    "packages/core/src/session/runner/to-llm-message.ts",
+    "packages/core/src/tool/plugin/write.ts",
+    "packages/core/src/tool/runtime.ts",
+    "packages/core/src/session/model-request.ts",
+    "packages/core/src/session/context.ts",
+    "packages/core/src/session/runner/step.ts",
+    "packages/ai/src/protocols/utils/tool-stream.ts",
+    "packages/core/src/tool.ts",
+    "packages/core/src/session/runner/publish-llm-event.ts",
+    "packages/core/src/session/runner/llm.ts",
+    "packages/core/src/session/message-updater.ts",
+    "packages/ai/src/protocols/openai-chat.ts",
+    "packages/core/src/permission.ts",
+    "packages/core/src/session/message.ts",
+    "packages/core/src/session/store.ts",
+    "packages/core/src/session/compaction.ts"
+  ]
+}
