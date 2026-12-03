@@ -18,6 +18,26 @@ bundle exec jekyll serve --host 127.0.0.1 --port 4000
 Open <http://127.0.0.1:4000/> for the **lesson**. The Reading List **application**
 runs separately at <http://127.0.0.1:4175/>.
 
+## Source pages
+
+`downloads/opencode-source/` contains the referenced source files in their
+upstream directory structure, plus the upstream MIT license. `manifest.json`
+pins their repository, version, commit, and file list.
+
+Every Jekyll build (including `jekyll serve`) runs `_plugins/source_pages.rb`,
+which calls `scripts/build_source_pages.py`. It generates `/source/` pages and
+rewrites matching fixed-commit file links across the lessons, preserving line
+anchors. Installation, repository, and documentation links remain unchanged.
+Each source page includes its version, commit, and **View on GitHub** link.
+Generated HTML is build output only; do not commit it.
+
+The same generator is used by the offline exporter. It supports both local
+root URLs and the GitHub Pages repository prefix. Set `SOURCE_PAGES_PYTHON` if
+the required Python interpreter is not available as `python3`.
+
+When updating the snapshot, replace files with the exact upstream contents,
+update the manifest and lesson links together, and check line anchors again.
+
 ## Check locally
 
 ```sh
