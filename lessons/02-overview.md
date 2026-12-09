@@ -3,6 +3,7 @@ layout: default
 title: "2. The Agent Harness: An Overview"
 parent: "Lab 2: Harness Engineering Overview"
 nav_order: 2
+nav_exclude: true
 permalink: /lessons/harness-engineering/overview/
 ---
 
@@ -22,12 +23,12 @@ The software around the model that organizes this work is the **agent harness**.
 
 | Concept | OpenCode Components | In This Run |
 |---|---|---|
-| **Context Management** | [SessionContext](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/context.ts) · [SessionModelRequest](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/model-request.ts) | OpenCode assembles instructions, message history, the new user prompt, and tool definitions into #14. |
+| **Agentic Loop** | [SessionRunnerLLM](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/runner/llm.ts) | OpenCode continues automatically, stopping after #20 with no new tool calls or pending user input. |
+| **Context and Memory Management** | [SessionContext](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/context.ts) · [SessionModelRequest](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/model-request.ts)<br>[SessionStore](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/store.ts) · [SessionCompaction](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/compaction.ts) | OpenCode assembles instructions, message history, the new user prompt, and tool definitions into #14.<br>It retains message history for later turns. Auto compaction can summarize longer histories. |
+| **Agent Skills** | [SkillInstructions](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/skill/instructions.ts) | OpenCode lists the installed PDF Skill; the model reads its instructions during setup. |
 | **Planning and Execution** | Plan/Build modes · [PlanPlugin](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/plugin/plan.ts) | Switching to Build lifts Plan's editing restrictions and tells the model that Plan mode has ended. |
 | **Tool Use** | [Tool](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/tool.ts) · [tool/runtime.ts](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/tool/runtime.ts) | OpenCode provides tool definitions, then validates and executes the model's two `write` calls. |
 | **Guardrails** | [Permission](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/permission.ts) | Permission rules are used to restrict edits in Plan mode and require approval for file writes during implementation. |
-| **Memory** | [SessionStore](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/store.ts) · [SessionCompaction](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/compaction.ts) | OpenCode retains message history for later turns. For longer histories, auto compaction can summarize older messages. |
-| **Agentic Loop** | [SessionRunnerLLM](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/runner/llm.ts) | OpenCode continues automatically, stopping after #20 with no new tool calls or pending user input. |
 
 We will now follow #14, from the implementation prompt through the model's response and OpenCode's file writes, to the next request, #15.
 

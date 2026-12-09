@@ -12,7 +12,22 @@ Let’s vibe-code a project from scratch with OpenCode: build a tool that turns 
 
 Download and unzip [**opencode-lab1.zip**]({{ '/downloads/opencode-lab1.zip' | relative_url }}), then open the **opencode-lab1/** folder. It contains five PDF papers in **input/** and the project settings, but no program yet.
 
-## Give OpenCode Your Working Instructions
+**Install the tracer:** We provide a tracer plugin that records OpenCode's model requests and responses in this project. Download [**opencode-tracer-0.1.1.tgz**]({{ '/downloads/opencode-tracer-0.1.1.tgz' | relative_url }}), then place it inside **opencode-lab1/**.
+
+Before installing it, run `node --version`. [Install or update Node.js](https://nodejs.org/en/download) if it is missing or below version 22.
+
+Then run the command below in **opencode-lab1/** to install the tracer:
+
+```sh
+npx --yes --package ./opencode-tracer-0.1.1.tgz opencode-tracer install .
+```
+
+When installation succeeds, the terminal shows `Installed for OpenCode 2.2.0 in` followed by your project path.
+
+*P.S. This tracer is adapted from the open-source [opencode-trace](https://github.com/aixmoyu/opencode-trace).*
+{: .fs-3 }
+
+## 2.1 Give OpenCode Your Working Instructions {#give-opencode-your-working-instructions}
 
 Create **AGENTS.md** in **opencode-lab1/** and paste the following content:
 
@@ -29,11 +44,23 @@ Create **AGENTS.md** in **opencode-lab1/** and paste the following content:
 - Run the tool and tests yourself. Briefly report results and any remaining problems.
 ```
 
-These are your working instructions for OpenCode in this project. Later labs will explain how OpenCode uses them.
+These are your working instructions for OpenCode in this project. Lab 2 will explain how OpenCode uses them.
 
-Open a terminal in **opencode-lab1/** and run `opencode --standalone`.
+Next, start OpenCode in **opencode-lab1/** with `opencode --standalone`.
 
-## Find and Install a Skill
+**Open the trace dashboard:** In another terminal in the same project folder, run:
+
+```sh
+node .opencode/opencode-tracer-0.1.1/cli.mjs view . 3218
+```
+
+Open [**http://127.0.0.1:3218**](http://127.0.0.1:3218) in your browser. You will see an empty dashboard like this:
+
+[![Trace dashboard before the first model call]({{ '/assets/lab-01-pdf/trace-empty.png' | relative_url }})]({{ '/assets/lab-01-pdf/trace-empty.png' | relative_url }}){:target="_blank" rel="noopener"}
+
+Leave the dashboard running and return to OpenCode for the next step.
+
+## 2.2 Find and Install a Skill {#find-and-install-a-skill}
 
 A [Skill](https://agentskills.io/home) gives an agent reusable guidance for a particular kind of task. For example, when you ask an agent to review a pull request, it can load a code-review Skill to help it spot and explain problems in the proposed changes.
 
@@ -58,7 +85,7 @@ Explain the installations, request approval, and continue until setup is complet
 Do not implement the project yet.
 ```
 
-OpenCode may ask you to approve installing the Skill and the software it needs. If required tools are missing, OpenCode may ask to install them—for example, Node.js/npm for the Skill installer, or uv and Python for PDF processing. Here, we approved both proposed installations:
+OpenCode may ask you to approve installing the Skill and the software it needs. If required tools are missing, OpenCode may ask to install them—for example, uv and Python for PDF processing. Here, we approved both proposed installations:
 
 [![Installation confirmation question and answer from the saved session]({{ '/assets/lab-01-pdf/install-confirmation.png' | relative_url }})]({{ '/assets/lab-01-pdf/install-confirmation.png' | relative_url }}){:target="_blank" rel="noopener"}
 
@@ -99,5 +126,7 @@ Get-Content .agents/skills/pdf-extraction/SKILL.md
 [![OpenCode setup report on the left and Skill file commands on the right]({{ '/assets/lab-01-pdf/skill-files.png' | relative_url }})]({{ '/assets/lab-01-pdf/skill-files.png' | relative_url }}){:target="_blank" rel="noopener"}
 
 This Skill consists of a single file, **SKILL.md**.
+
+Before continuing, return to the trace dashboard and check that your session contains recorded model calls. If none appear, check the [tracer usage guide]({{ '/downloads/opencode-tracer-usage.md' | relative_url }}).
 
 {% include lesson-navigation.html previous_url="/lessons/getting-started/install/" previous_title="Set Up OpenCode" next_url="/lessons/getting-started/build/" next_title="Build with OpenCode" %}

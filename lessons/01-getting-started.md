@@ -18,4 +18,6 @@ Later labs will explain the concepts and engineering behind the features we use 
 2. [Prepare Your Project with OpenCode]({{ '/lessons/getting-started/explore/' | relative_url }})
 3. [Build with OpenCode]({{ '/lessons/getting-started/build/' | relative_url }})
 
+[Trace Demo]({{ '/lessons/getting-started/trace/' | relative_url }}): the recorded model requests and responses from an example Lab 1 run.
+
 {% include lesson-navigation.html next_url="/lessons/getting-started/install/" next_title="Set Up OpenCode" %}

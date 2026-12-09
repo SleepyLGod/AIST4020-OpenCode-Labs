@@ -8,7 +8,7 @@ permalink: /lessons/getting-started/install/
 
 # 1. Set Up OpenCode
 
-## Install OpenCode
+## 1.1 Install OpenCode {#install-opencode}
 
 This lab uses **OpenCode CLI 2.2.0**. Follow the
 [official installation guide](https://opencode.ai/v2/docs/#cli) for your operating system.
@@ -37,7 +37,7 @@ not delete your conversations.
 
 [![Fresh OpenCode startup before connecting NVIDIA]({{ '/assets/lab-01/opencode-unconfigured.png' | relative_url }})]({{ '/assets/lab-01/opencode-unconfigured.png' | relative_url }}){:target="_blank" rel="noopener"}
 
-## Connect a Model Provider
+## 1.2 Connect a Model Provider {#connect-a-model-provider}
 
 NVIDIA offers free model APIs on [NVIDIA Build](https://build.nvidia.com/models).
 
@@ -66,7 +66,7 @@ to connect another service.
 
 *NVIDIA's free API is intended for experimentation. Response times can vary.*
 
-## Try a Hello World Conversation
+## 1.3 Try a Hello World Conversation {#try-a-hello-world-conversation}
 
 Send a short greeting to check the connection, for example:
 

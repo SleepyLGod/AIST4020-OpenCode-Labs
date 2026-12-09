@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Agentic Loop</title>
+  <link rel="stylesheet" href="../fonts/carlito/font-face.css">
+  <style>body{margin:0;background:white}svg{display:block;width:100%;height:auto;max-width:1600px;margin:auto}</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1080" viewBox="0 0 1200 1080" role="img" aria-labelledby="title desc">
+  <title id="title">OpenCode's agentic loop</title>
+  <desc id="desc">A user sends a prompt. OpenCode prepares input and calls the model. The response may contain text, tool calls, or both. OpenCode checks arguments and permissions, executes allowed tools, and saves the results. It then prepares another request without a new user prompt. On normal completion with no tool calls or forced continuation, OpenCode processes pending user input, or returns control and waits. This diagram shows logical flow, not streaming timing.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 1 1 L 9 5 L 1 9 Z" fill="#365c52"/></marker>
+    <marker id="reply" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 1 1 L 9 5 L 1 9 Z" fill="#496989"/></marker>
+    <style>
+      text {font-family:Carlito,system-ui,sans-serif;fill:#243731;letter-spacing:0}
+      .actor {font-size:28px;font-weight:700}
+      .step {font-size:24px;font-weight:700}
+      .body {font-size:22px}
+      .small {font-size:20px;fill:#596761}
+      .life {stroke:#c9d1d0;stroke-width:1.4;stroke-dasharray:5 8}
+      .message {fill:none;stroke:#365c52;stroke-width:2.5;marker-end:url(#arrow)}
+      .response {fill:none;stroke:#496989;stroke-width:2.5;marker-end:url(#reply)}
+      .badge {font-size:18px;font-weight:700;fill:white;text-anchor:middle}
+    </style>
+  </defs>
+  <rect width="1200" height="1080" fill="white"/>
+  <path d="M 135 85 V 1050 M 550 85 V 1050 M 1080 85 V 1050" class="life"/>
+  <g data-node="user">
+    <rect x="65" y="25" width="140" height="60" rx="5" fill="#f8f6f1" stroke="#c3b89d"/>
+    <text x="135" y="64" text-anchor="middle" class="actor">User</text>
+  </g>
+  <g data-node="opencode">
+    <rect x="440" y="25" width="220" height="60" rx="5" fill="#edf6f1" stroke="#8eafa0"/>
+    <text x="550" y="64" text-anchor="middle" class="actor">OpenCode</text>
+  </g>
+  <g data-node="model">
+    <rect x="995" y="25" width="170" height="60" rx="5" fill="#eff4fb" stroke="#97acc7"/>
+    <text x="1080" y="64" text-anchor="middle" class="actor">Model</text>
+  </g>
+
+  <rect x="175" y="111" width="32" height="28" rx="4" fill="#365c52"/>
+  <text x="191" y="132" class="badge">1</text>
+  <text x="220" y="133" class="step">Send a new user prompt</text>
+  <path d="M 135 155 H 550" class="message"/>
+  <text x="175" y="186" class="small">"Implement the plan, run the tool and tests..."</text>
+
+  <!-- Control returns to input preparation, not to the user. -->
+  <path d="M 320 825 H 245 V 240 H 320" class="message"/>
+  <rect x="25" y="532" width="205" height="132" fill="white"/>
+  <text x="225" y="558" text-anchor="end" class="step">Call the model again</text>
+  <text x="225" y="588" text-anchor="end" class="step">with the results</text>
+  <text x="225" y="623" text-anchor="end" class="small">No new user</text>
+  <text x="225" y="649" text-anchor="end" class="small">prompt needed.</text>
+
+  <g data-node="input">
+    <rect x="320" y="215" width="540" height="160" rx="5" fill="#f5faf7" stroke="#a6c0b3"/>
+    <rect x="340" y="233" width="32" height="28" rx="4" fill="#365c52"/>
+    <text x="356" y="254" class="badge">2</text>
+    <text x="385" y="255" class="step">Prepare model input</text>
+    <path d="M 340 273 H 840" stroke="#d6e1da"/>
+    <text x="340" y="302" class="body">Instructions, history (including tool results)</text>
+    <text x="340" y="331" class="body">New user prompt (if any)</text>
+    <text x="340" y="360" class="body">Tool definitions</text>
+  </g>
+
+  <rect x="635" y="395" width="32" height="28" rx="4" fill="#365c52"/>
+  <text x="651" y="416" class="badge">3</text>
+  <text x="680" y="417" class="step">Call the model</text>
+  <path d="M 550 437 H 1080" class="message"/>
+  <g data-node="generation">
+    <rect x="900" y="460" width="280" height="105" rx="5" fill="#f2f6fc" stroke="#97acc7"/>
+    <rect x="915" y="475" width="32" height="28" rx="4" fill="#496989"/>
+    <text x="931" y="496" class="badge">4</text>
+    <text x="960" y="497" class="step">Generate a response</text>
+    <text x="915" y="532" class="body">Text, tool calls, or both</text>
+  </g>
+
+  <rect x="285" y="590" width="895" height="38" fill="#f4f4f4"/>
+  <rect x="285" y="590" width="895" height="490" fill="none" stroke="#aeb4b8" stroke-width="1.3" stroke-dasharray="8 6"/>
+  <rect x="300" y="595" width="46" height="28" rx="4" fill="#555d62"/>
+  <text x="323" y="616" class="badge">5A</text>
+  <text x="360" y="617" class="step">If the model requests tools</text>
+  <text x="902" y="663" class="body">Tool calls and any text</text>
+  <path d="M 1080 685 H 860" class="response"/>
+  <g data-node="tool-work">
+    <rect x="320" y="650" width="540" height="190" rx="5" fill="#f5faf7" stroke="#a6c0b3"/>
+    <text x="340" y="686" class="step">Execute requested tools</text>
+    <text x="340" y="723" class="body">Check arguments and permissions.</text>
+    <text x="340" y="758" class="body">Execute allowed tools; collect results.</text>
+    <text x="340" y="793" class="body">Include calls and results in the next request.</text>
+    <text x="340" y="824" class="small">Display any response text as it arrives.</text>
+  </g>
+
+  <rect x="285" y="867" width="895" height="38" fill="#f4f4f4"/>
+  <path d="M 285 867 H 1180" stroke="#aeb4b8" stroke-dasharray="8 6"/>
+  <rect x="300" y="872" width="46" height="28" rx="4" fill="#555d62"/>
+  <text x="323" y="893" class="badge">5B</text>
+  <text x="360" y="894" class="step">If the model requests no tools</text>
+  <text x="915" y="954" class="body">Any response text</text>
+  <path d="M 1080 979 H 860" class="response"/>
+  <path d="M 320 979 H 135" class="message"/>
+  <g data-node="stop-check">
+    <rect x="320" y="925" width="540" height="143" rx="5" fill="#f5faf7" stroke="#a6c0b3"/>
+    <text x="340" y="958" class="step">Display text; check before the next iteration</text>
+    <text x="340" y="988" class="small">On normal completion, with no other reason to continue:</text>
+    <text x="340" y="1020" class="body">Pending user input? Go to step 2.</text>
+    <text x="340" y="1052" class="body">Otherwise, return control and wait.</text>
+  </g>
+</svg>
+</body>
+</html>

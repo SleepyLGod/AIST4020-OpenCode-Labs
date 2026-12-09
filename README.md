@@ -1,8 +1,8 @@
 # AIST4020 OpenCode Labs
 
-English, student-facing labs using OpenCode to improve a small website.
-Currently includes **Lab 1: Getting Started with OpenCode**: install and connect,
-explore a website, then plan, implement, and check a feature.
+English, student-facing labs using OpenCode to build a PDF processing tool.
+Lab 1 introduces the workflow. Lab 2 explains the harness through the same
+task's trace, terminal screenshots, and fixed-version source code.
 
 ## Preview locally
 
@@ -11,12 +11,41 @@ website-building tools.
 
 ```sh
 bundle install
-python3 scripts/package_starter.py
 bundle exec jekyll serve --host 127.0.0.1 --port 4000
 ```
 
-Open <http://127.0.0.1:4000/> for the **lesson**. The Reading List **application**
-runs separately at <http://127.0.0.1:4175/>.
+Open <http://127.0.0.1:4000/> for the lessons. The trace dashboard used while
+running OpenCode is separate from this course website.
+
+## Lab 2 and offline review
+
+Lab 2's introduction and contents live in `lessons/02-harness-components.md`,
+with six numbered component pages (`lessons/02-components-*.md`). The earlier
+walkthrough (`lessons/02-harness-engineering.md`) is retained off-navigation.
+The unnumbered Trace Demo child page under Lab 1 embeds
+`downloads/lab1-trace-demo.html`.
+Images are in `assets/lab-02/` and `assets/lab-02-components/`; imported Page provenance is in `teacher/`.
+The tracer guide is `downloads/opencode-tracer-usage.md`, a Markdown copy of
+the installer's README linked from Preparation, not a lesson or demo subpage.
+
+Build once, then serve locally with Node.js:
+
+```sh
+bundle exec jekyll build --baseurl "" --destination /tmp/opencode-site
+node scripts/serve_site.mjs /tmp/opencode-site 4182
+```
+
+To create an offline folder and ZIP from that same build:
+
+```sh
+python3 scripts/export_offline.py /tmp/opencode-site /tmp/opencode-labs-review
+```
+
+Choose an unused export directory. Open `Start.command` in the exported
+folder on macOS, or run `node serve_site.mjs . 4182`. Reading needs no Ruby,
+Jekyll, npm install, or internet connection. Lab 2's pinned source links
+point to bundled source files; external reference websites still need a
+connection. Running OpenCode against a model is separate from offline reading.
 
 ## Source pages
 

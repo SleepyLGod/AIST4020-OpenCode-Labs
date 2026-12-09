@@ -10,7 +10,7 @@ permalink: /lessons/getting-started/build/
 
 With the Skill and environment ready, let's ask OpenCode to plan and build the PDF tool.
 
-## Discuss the Plan
+## 3.1 Discuss the Plan {#discuss-the-plan}
 
 OpenCode provides **Plan** mode to discuss changes and **Build** mode to implement and check them. Return to the terminal running OpenCode. Enter `/agents` and choose **Plan**.
 
@@ -30,7 +30,7 @@ You can adjust the plan to your needs or discuss it further with OpenCode. Here 
 
 [![Complete saved Plan reply]({{ '/assets/lab-01-pdf/plan-complete.png' | relative_url }})]({{ '/assets/lab-01-pdf/plan-complete.png' | relative_url }}){:target="_blank" rel="noopener"}
 
-## Let OpenCode Build and Check
+## 3.2 Let OpenCode Build and Check {#let-opencode-build-and-check}
 
 When the plan is ready, use `/agents` to select **Build** in the same session:
 
@@ -56,9 +56,9 @@ While working in Plan or Build mode, you may see a **Compaction** indicator in t
 
 [![Example of OpenCode's Compaction indicator]({{ '/assets/lab-01-pdf/compaction-example.png' | relative_url }})]({{ '/assets/lab-01-pdf/compaction-example.png' | relative_url }}){:target="_blank" rel="noopener"}
 
-When the conversation approaches the model's context limit, OpenCode summarizes earlier messages while keeping recent ones. This continues the same session; it does not start a new one. You **may not** see compaction during your run. Later labs will explain how it works.
+When the conversation approaches the model's context limit, OpenCode summarizes earlier messages while keeping recent ones. This continues the same session; it does not start a new one. You **may not** see compaction during your run. Lab 2 will explain how it works.
 
-## Continue or Start a New Session
+## 3.3 Continue or Start a New Session {#continue-or-start-a-new-session}
 
 OpenCode saves each conversation as a session. Exit with `/exit` and run `opencode --standalone` again in **opencode-lab1/**. Enter `/sessions` to open the list shown below, then select your earlier session:
 
@@ -80,10 +80,33 @@ You can also use `/new` to start a new session in the same project folder. It do
 
 [![New session label, empty input and project path]({{ '/assets/lab-01-pdf/new-session.png' | relative_url }})]({{ '/assets/lab-01-pdf/new-session.png' | relative_url }}){:target="_blank" rel="noopener"}
 
+## 3.4 Inspect Your Trace {#inspect-your-trace}
+
+Return to the trace dashboard at [**http://127.0.0.1:3218**](http://127.0.0.1:3218) and select the session where you built the PDF tool. You will see a dashboard like this:
+
+[![Recorded model calls in a completed PDF project session]({{ '/assets/lab-02/02.png' | relative_url }})]({{ '/assets/lab-02/02.png' | relative_url }}){:target="_blank" rel="noopener"}
+
+The screenshot shows a completed example run, which you can explore in [**Demo Trace from Lab 1**]({{ '/lessons/getting-started/trace/' | relative_url }}).
+
+Each trace entry records **one model call**: OpenCode's request and the model's response. Your session title and record numbers may differ. In this example:
+
+- **#1:** Generate the session title: "Install PDF extraction skill for OpenCode".
+- **#2–12:** Install the Skill and prepare the environment.
+- **#13:** Plan the PDF tool (Plan mode).
+- **#14–20:** Implement, test, check the output, and report (Build mode).
+
+Open an entry and select **Request** to see what OpenCode sent, or **Response** to see what the model returned. For example, open [#14 in the demo]({{ '/downloads/lab1-trace-demo.html' | relative_url }}#/session/ses_e3b26034dffevfCDf3plyBVSPC/record/14){:target="_blank" rel="noopener"} and select **Request → Raw request**:
+
+[![#14 Request: Raw request and the beginning of the request body]({{ '/assets/lab-02/03.png' | relative_url }})]({{ '/assets/lab-02/03.png' | relative_url }}){:target="_blank" rel="noopener"}
+
+Your trace is saved automatically in **opencode-lab1/.opencode-trace/**. Keep it for later inspection. When finished, close the dashboard tab and press **Ctrl+C** in its terminal to stop the viewer.
+
+In Lab 2, we will use the demo trace to see how OpenCode works behind the scenes.
+
 ## References
 
 - [OpenCode documentation](https://opencode.ai/v2/docs/)
 - [Agent Skills overview and specification](https://agentskills.io/home)
 - PDF Extraction: [Skill listing](https://www.skills.sh/claude-office-skills/skills/pdf-extraction) and [source repository](https://github.com/claude-office-skills/skills)
 
-{% include lesson-navigation.html previous_url="/lessons/getting-started/explore/" previous_title="Prepare Your Project with OpenCode" next_url="/lessons/harness-engineering/" next_title="Lab 2: Harness Engineering Overview" %}
+{% include lesson-navigation.html previous_url="/lessons/getting-started/explore/" previous_title="Prepare Your Project with OpenCode" next_url="/lessons/harness-components/" next_title="Lab 2: Behind the Magic of OpenCode" %}

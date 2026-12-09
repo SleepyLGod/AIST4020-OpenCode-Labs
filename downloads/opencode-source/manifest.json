@@ -11,6 +11,7 @@
     "packages/core/src/instructions/builtins.ts",
     "packages/core/src/tool/plugin/opencode.ts",
     "packages/core/src/plugin/plan.ts",
+    "packages/core/src/skill/instructions.ts",
     "packages/core/src/session/runner/to-llm-message.ts",
     "packages/core/src/tool/plugin/write.ts",
     "packages/core/src/tool/runtime.ts",

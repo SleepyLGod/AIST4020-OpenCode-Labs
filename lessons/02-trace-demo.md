@@ -1,14 +1,11 @@
 ---
 layout: default
-title: Trace Demo
-parent: "Lab 2: Harness Engineering Overview"
-nav_order: 7
+title: Trace Demo Redirect
+nav_exclude: true
+search_exclude: true
 permalink: /lessons/harness-engineering/trace/
 ---
 
-# Demo Trace from Lab 1
+<meta http-equiv="refresh" content="0; url={{ '/lessons/getting-started/trace/' | relative_url }}">
 
-[Open Demo Dashboard]({{ '/downloads/lab1-trace-demo.html' | relative_url }}){:target="_blank" rel="noopener" .btn}
-[Download Demo (HTML)]({{ '/downloads/lab1-trace-demo.html' | relative_url }}){:download="lab1-trace-demo.html" .btn}
-
-<iframe class="trace-dashboard" src="{{ '/downloads/lab1-trace-demo.html' | relative_url }}" title="Lab 1 model-call trace dashboard"></iframe>
+[Open Demo Trace from Lab 1]({{ '/lessons/getting-started/trace/' | relative_url }})
