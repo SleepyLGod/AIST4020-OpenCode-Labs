@@ -17,7 +17,7 @@ class OfflineExportTests(unittest.TestCase):
     def test_export_and_preservation(self) -> None:
         root = Path(mkdtemp(prefix='opencode-export-test-'))
         site = root / 'site'
-        lesson = site / 'lessons/harness-engineering/index.html'
+        lesson = site / 'lessons/harness-components/index.html'
         lesson.parent.mkdir(parents=True)
         original = '<link href="/assets/css/theme.css"><a href="https://github.com/anomalyco/opencode/blob/abc/tool.ts#L2">Source</a>'
         lesson.write_text(original)

@@ -27,7 +27,7 @@ class SourcePageTests(unittest.TestCase):
     def test_all_lessons_and_prefixes(self) -> None:
         for prefix in ('', '/AIST4020-OpenCode-Labs'):
             with self.subTest(prefix=prefix):
-                for lab in ('getting-started', 'harness-engineering'):
+                for lab in ('getting-started', 'harness-components', 'harness-engineering'):
                     page = self.site / 'lessons' / lab / 'index.html'
                     page.parent.mkdir(parents=True, exist_ok=True)
                     link = f'<a data-href="untouched" href="{self.remote}tool.ts#L2">Source</a>'
@@ -40,7 +40,7 @@ class SourcePageTests(unittest.TestCase):
                     )
                     page.write_text(original)
                 build(self.site, self.sources, prefix)
-                for lab in ('getting-started', 'harness-engineering'):
+                for lab in ('getting-started', 'harness-components', 'harness-engineering'):
                     content = (self.site / 'lessons' / lab / 'index.html').read_text()
                     self.assertIn(f'href="{prefix}/source/tool.ts.html#L2"', content)
                     self.assertIn('data-href="untouched"', content)

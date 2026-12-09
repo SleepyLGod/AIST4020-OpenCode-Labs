@@ -31,7 +31,7 @@ server.on('error', error => {
   process.exitCode = 1;
 });
 server.listen(port, '127.0.0.1', () => {
-  const url = `http://127.0.0.1:${port}/lessons/harness-engineering/`;
+  const url = `http://127.0.0.1:${port}/lessons/harness-components/`;
   console.log(`OpenCode Labs: ${url}\nCtrl+C stops this local server.`);
   if (process.argv.includes('--open')) execFile('/usr/bin/open', [url], error => {
     if (error) console.error(`Open this URL in your browser: ${url}`);

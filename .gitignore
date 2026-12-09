@@ -16,3 +16,4 @@ downloads/*.zip
 **/.env.*
 *.log
 __pycache__/
+**/.venv/
