@@ -14,6 +14,7 @@
     "packages/core/src/skill/instructions.ts",
     "packages/core/src/session/runner/to-llm-message.ts",
     "packages/core/src/tool/plugin/write.ts",
+    "packages/core/src/tool/plugin/question.ts",
     "packages/core/src/tool/runtime.ts",
     "packages/core/src/session/model-request.ts",
     "packages/core/src/session/context.ts",

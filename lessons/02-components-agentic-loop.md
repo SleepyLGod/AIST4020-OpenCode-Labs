@@ -8,7 +8,7 @@ permalink: /lessons/harness-components/agentic-loop/
 
 # 1. The Agentic Loop
 
-In the [**Demo Trace from Lab 1**]({{ '/lessons/getting-started/trace/' | relative_url }}), after [#1]({{ '/downloads/lab1-trace-demo.html' | relative_url }}#/session/ses_e3b26034dffevfCDf3plyBVSPC/record/1){:target="_blank" rel="noopener"} generates the session title, we sent only three user task prompts, yet OpenCode made 19 model calls across them:
+In the [**Demo Trace from Lab 1**]({{ '/lessons/getting-started/trace/' | relative_url }}), excluding the title-generation call ([#1]({{ '/downloads/lab1-trace-demo.html' | relative_url }}#/session/ses_e3b26034dffevfCDf3plyBVSPC/record/1){:target="_blank" rel="noopener"}), our three user task prompts led to 19 model calls:
 
 - Install the PDF Skill and prepare the environment ([#2–#12]({{ '/downloads/lab1-trace-demo.html' | relative_url }}#/session/ses_e3b26034dffevfCDf3plyBVSPC/record/2){:target="_blank" rel="noopener"}): 11 model calls.
 - Propose a plan ([#13]({{ '/downloads/lab1-trace-demo.html' | relative_url }}#/session/ses_e3b26034dffevfCDf3plyBVSPC/record/13){:target="_blank" rel="noopener"}): 1 model call, with no tool calls.
@@ -48,7 +48,7 @@ The excerpts keep the original line numbers, with `...` marking omitted code.
 *In these TypeScript excerpts, you can read `yield*` like `await`.*
 {: .fs-3 }
 
-`advanceToStep()` checks whether another iteration is needed. If it returns `Ready`, `runStep()` runs that iteration and stores in `continuing` whether another model call is needed, then the loop checks again. Otherwise, line 188 exits the loop.
+`advanceToStep()` checks whether another iteration is needed. If it returns `Ready`, OpenCode runs one iteration through `runStep()`. The result, stored in `continuing`, tells OpenCode whether another model call is needed. If `advanceToStep()` does not return `Ready`, line 188 exits the loop.
 
 ## 1.2 From Tool Calls to the Next Request
 
@@ -87,6 +87,11 @@ Each iteration runs inside [runStep()](https://github.com/anomalyco/opencode/blo
        ...
 259  const outcome = yield* steps.attempt({
        ...
+265    prepared: {
+266      ...prepared,
+         ...
+269    },
+       ...
 287  })
 288  const completed = yield* SessionStep.Outcome.$match(outcome, {
        ...
@@ -114,6 +119,13 @@ Here is the end of **#20 → Response → Raw response**:
 
 The highlighted `delta.content` chunks make up the "Files created" line shown above. Unlike #14, the full #20 response contains no tool calls, so the final highlighted field is `finish_reason: "stop"` rather than `"tool_calls"`. Even so, `finish_reason` only describes how the model's response ended; OpenCode still decides whether to start another iteration.
 
-With no tool calls to handle, `runStep()` returns `false`, which the outer loop stores in `continuing` on line 189. On the next loop check, [advanceToStep()](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/runner/llm.ts#L159) sees that `continuing` is `false`, with no pending user input (such as a message sent while OpenCode was running) or other reason to continue, so it returns `Complete` instead of `Ready`. Line 188 then exits the loop (**diagram step 5B**). OpenCode waits for your next prompt instead of sending #21; it does not close the session. That is also why #13 returned control after a single call—its plan contained no tool calls either.
+With no tool calls to handle in #20, `runStep()` returns `false`. There is no pending user input (such as a message sent while OpenCode was running) or other reason to continue, so [advanceToStep()](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/runner/llm.ts#L159) returns `Complete`. Line 188 then exits the loop (**diagram step 5B**). OpenCode keeps the session open and waits for your next prompt instead of sending #21.
+
+This also explains why #13 took just one model call: the model returned a plan without requesting any tools.
+
+## References
+
+- [Claude Code: The agentic loop](https://code.claude.com/docs/en/how-claude-code-works#the-agentic-loop)
+- [Anthropic: Building effective agents](https://www.anthropic.com/research/building-effective-agents)
 
 {% include lesson-navigation.html previous_url="/lessons/harness-components/" previous_title="Behind the Magic of OpenCode" next_url="/lessons/harness-components/context-and-memory/" next_title="Context and Memory Management" %}

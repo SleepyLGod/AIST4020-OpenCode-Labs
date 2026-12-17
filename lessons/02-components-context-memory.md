@@ -49,7 +49,7 @@ SessionContext also [loads the saved messages](https://github.com/anomalyco/open
 301  })
 ```
 
-[OpenAIChat](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/ai/src/protocols/openai-chat.ts#L796) converts this into the API format used in our run, placing system instructions at the start of `messages` and tool definitions in `tools`.
+[OpenAIChat](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/ai/src/protocols/openai-chat.ts#L796) converts this internal request into the OpenAI-compatible API format used in our trace, placing system instructions at the start of `messages` and tool definitions in `tools`.
 
 Open [**#14 → Request → Raw request → REQUEST BODY**]({{ '/downloads/lab1-trace-demo.html' | relative_url }}#/session/ses_e3b26034dffevfCDf3plyBVSPC/record/14){:target="_blank" rel="noopener"} to see these inputs in the request:
 
@@ -57,7 +57,7 @@ Open [**#14 → Request → Raw request → REQUEST BODY**]({{ '/downloads/lab1-
 
 [![#14 Raw request: system role and the beginning of its content]({{ '/assets/lab-02/14-system-message.png' | relative_url }})]({{ '/assets/lab-02/14-system-message.png' | relative_url }}){:target="_blank" rel="noopener"}
 
-That opening comes from the template in [system.txt](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/runner/prompt/system.txt#L1), where [SessionSystemPrompt](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/system-prompt.ts#L9) replaces `${OPENCODE_TOOL_GUIDANCE}` with instructions matching the session's available tools (such as the `write` and `edit` lines visible above):
+[SessionSystemPrompt](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/system-prompt.ts#L9) renders the template in [system.txt](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/runner/prompt/system.txt#L1) by checking which tools (`shell`, `write`, `edit`) are enabled for the session and inserting OpenCode's built-in usage rules for them into `${OPENCODE_TOOL_GUIDANCE}`:
 
 {% raw %}
 ```text
@@ -70,29 +70,34 @@ That opening comes from the template in [system.txt](https://github.com/anomalyc
 ```
 {% endraw %}
 
+For example, because `write` is available in #14, OpenCode includes the instruction “Use the write tool to create files or completely replace their content.”
+
 Lower in the same system message, we see our project rules from `AGENTS.md`:
 
 [![#14 Raw request: AGENTS.md source path and contents outlined in red]({{ '/assets/lab-02/14-agents-request-precise.png' | relative_url }})]({{ '/assets/lab-02/14-agents-request-precise.png' | relative_url }}){:target="_blank" rel="noopener"}
 
-[ConfigInstructionPlugin](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/config/plugin/instruction.ts#L78) discovers both the user-level `AGENTS.md` (default `~/.config/opencode/AGENTS.md` on macOS) and project-level `AGENTS.md` files found upward from the working directory. OpenCode [includes their contents](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/instruction-discovery.ts#L81) in the system message, along with the active model name, today's date, and the working directory.
+[ConfigInstructionPlugin](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/config/plugin/instruction.ts#L78) discovers both the user-level `AGENTS.md` (e.g., `~/.config/opencode/AGENTS.md` by default on macOS) and project-level `AGENTS.md` files found upward from the working directory. OpenCode [includes their contents](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/instruction-discovery.ts#L81) in the system message, along with the active model name, today's date, and the working directory.
 
-**2. Message history and the new prompt.** The rest of `messages` replays earlier turns (excerpt below) before ending with the new user prompt:
+**2. Message history and the new prompt.** The rest of `messages` replays the earlier conversation history (excerpt below) before ending with the new user prompt:
 
 [![#14 Raw request: previous user prompt, assistant response and tool result]({{ '/assets/lab-02/14-previous-messages.png' | relative_url }})]({{ '/assets/lab-02/14-previous-messages.png' | relative_url }}){:target="_blank" rel="noopener"}
 
-These entries use three roles: `user` (our prompts), `assistant` (model responses and tool calls), and `tool` (tool results). OpenCode also inserts a `user` reminder before #14's prompt to tell the model that Plan mode has ended; [**Section 4**]({{ '/lessons/harness-components/planning-and-execution/' | relative_url }}) explains this mode change.
+`user` messages include both your prompts and messages OpenCode adds. For example, when we switched to Build before #14, OpenCode added a `user` message telling the model that Plan mode had ended (see [**Section 4**]({{ '/lessons/harness-components/planning-and-execution/' | relative_url }})). The model's replies and tool calls appear in `assistant` messages, and OpenCode returns the results in `tool` messages.
 
 **3. Tool definitions (`tools`).** The `tools` array lists the available tools and their expected arguments, such as `write` below. [**Section 5: Tool Use**]({{ '/lessons/harness-components/tool-use/' | relative_url }}) explains these definitions and how OpenCode handles the calls:
 
 [![#14 Raw request: write tool definition in tools array]({{ '/assets/lab-02/08.png' | relative_url }})]({{ '/assets/lab-02/08.png' | relative_url }}){:target="_blank" rel="noopener"}
 
-The request includes earlier messages and tool results. Next, we follow how OpenCode saves them and brings them into a later request.
-
 ## 2.2 Memory: Saving and Reusing Session History
 
-**Saving the result.** After a tool finishes, OpenCode records its result in the assistant record that requested it. It saves the session history in a local SQLite database, which is why `/sessions` can restore the conversation after `/exit`.
+**Saving the session in SQLite.** As a session runs, OpenCode continuously saves its full history—your `user` prompts, the model's `assistant` replies and tool calls, tool results, and state events (such as switching between Plan and Build mode)—to a local [SQLite](https://www.sqlite.org/) database. That is why `/sessions` can restore your conversation after `/exit`. Two core tables store the session and its rows:
 
-[SessionMessageUpdater](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/message-updater.ts#L345) finds the original tool call and records its completed state, keeping its input and adding the result:
+| Table | What it stores | Example in Lab 1 |
+|---|---|---|
+| `session_v2` | Session metadata | Session ID, title (`"Install PDF extraction skill for OpenCode"`), project directory path |
+| `session_message` | Each row has an `id`, a `type`, a sequence number (`seq`), and a JSON `data` column | Includes 3 `user` rows, 19 `assistant` rows (model replies, tool calls, and results), and 2 `agent-switched` rows |
+
+**Saving #14's two writes.** OpenCode records both pending tool calls in one `assistant` row. As each write finishes, [SessionMessageUpdater](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/message-updater.ts#L345) marks that call as `completed` and saves its result in the same row:
 
 ```text
 345  "session.tool.success": (event) => {
@@ -112,7 +117,53 @@ The request includes earlier messages and tool results. Next, we follow how Open
 362  },
 ```
 
-To see the saved result of #14's write to `chunk_pdfs.py`, open the [**Lab 1 session export (JSON)**]({{ '/downloads/lab1-demo-session.json' | relative_url }}){:target="_blank" rel="noopener"} ([download]({{ '/downloads/lab1-demo-session.json' | relative_url }}){:download="lab1-demo-session.json"}). This is an exported view of the saved history, separate from the Trace Dashboard. Search for `Created file successfully: chunk_pdfs.py` to find this entry (long Python code and metadata omitted):
+Here is the saved message in DB Browser for SQLite:
+
+<div markdown="0">
+  <a href="{{ '/assets/lab-02-components/session-sqlite-annotated.html' | relative_url }}" target="_blank" rel="noopener" aria-label="Enlarge the annotated SQLite row and its first write call">
+    {% include session-sqlite-annotated.html %}
+  </a>
+</div>
+
+1. OpenCode saved both `write` calls from #14 in one `assistant` row (`seq: 132`).
+2. The lower panel shows what's inside that row's `data` cell. The red box highlights the first call. `state.input` shows what to write (the Python code) and where (`chunk_pdfs.py`). `state.status` shows that the call completed, and `state.content` gives the result: `Created file successfully: chunk_pdfs.py`.
+
+*`executed: false` means the model provider did not run the tool. OpenCode ran it locally.*
+{: .fs-3 }
+
+**From saved rows to the next API request.** Saving a result in SQLite does not make it visible to the model. When [SessionContext loads the saved messages](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/context.ts#L168) for the next request, `SessionStore` runs a [SQL query](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/store.ts#L122) to read the session's rows from `session_message` in sequence order (`seq`).
+
+[toLLMMessages()](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/runner/to-llm-message.ts#L208) then separates the tool calls from their results, producing an `assistant` message and `tool` result messages:
+
+```text
+208  const results = message.content
+       ...
+214    .map(Message.tool)
+       ...
+216  return [
+217    Message.make({ id: message.id, role: "assistant", content: meaningful, metadata: message.metadata }),
+218    ...results,
+219  ]
+```
+
+Compare the single `assistant` row in the SQLite screenshot above with [**#15 → Request → Raw request → REQUEST BODY**]({{ '/downloads/lab1-trace-demo.html' | relative_url }}#/session/ses_e3b26034dffevfCDf3plyBVSPC/record/15){:target="_blank" rel="noopener"}:
+
+<div markdown="0">
+  <a href="{{ '/assets/lab-02/15-request-numbered.html' | relative_url }}" target="_blank" rel="noopener" aria-label="Enlarge #15 request with numbered messages">
+    {% include trace15-numbered.html %}
+  </a>
+</div>
+
+In #15, that one row becomes three messages: **(1)** contains both tool calls, **(2)** reports the result for `chunk_pdfs.py`, and **(3)** reports the result for `test_chunk_pdfs.py`. Each result's `tool_call_id` matches the `id` of its call.
+
+<details id="inspect-your-own-session" markdown="1">
+<summary>Optional: Inspect the Session History</summary>
+
+**Inspect the demo session.** Open the [**teaching database (.db)**]({{ '/downloads/lab1-demo.db' | relative_url }}){:download="lab1-demo.db"} in DB Browser for SQLite (see the [data notes]({{ '/downloads/lab1-demo-data.md' | relative_url }})), or view the [**Lab 1 session export (JSON)**]({{ '/downloads/lab1-demo-session.json' | relative_url }}){:target="_blank" rel="noopener"} ([download link]({{ '/downloads/lab1-demo-session.json' | relative_url }}){:download="lab1-demo-session.json"}) without a database viewer.
+
+In SQLite, `id` and `type` are columns alongside `data`. The JSON export puts them in the same object as the fields inside `data`. Search for `Created file successfully: chunk_pdfs.py` to find the first call shown in the SQLite screenshot.
+
+Below is an excerpt from #14's `assistant` record showing the first of its two `write` calls:
 
 ```json
 {
@@ -141,58 +192,7 @@ To see the saved result of #14's write to `chunk_pdfs.py`, open the [**Lab 1 ses
 }
 ```
 
-The entry records the tool's **`name`** (`write`), **`state.input`** (the file path and Python code to write), **`state.status`** (`completed`), and **`state.content`** (the result: `Created file successfully: chunk_pdfs.py`).
-
-In SQLite, two tables store the session and its messages:
-
-| Table | What it stores for this session |
-|---|---|
-| `session_v2` | Session metadata, including its ID and title |
-| `session_message` | Messages linked by `session_id`, including the assistant record containing the `write` entry above |
-
-Below, DB Browser for SQLite shows `session_message` filtered to that same record (`msg_1c4e64667001ygJACbXGs9OVkU`):
-
-[![DB Browser for SQLite: assistant record with its data field expanded to show the write call and result]({{ '/assets/lab-02-components/session-sqlite-table.png' | relative_url }})]({{ '/assets/lab-02-components/session-sqlite-table.png' | relative_url }}){:target="_blank" rel="noopener"}
-
-The row has `type = assistant`; its expanded `data` column shows the `write` entry from the JSON above.
-
-*Here, `executed: false` means the tool was not executed by the model provider; OpenCode ran it locally. The `status: "completed"` field confirms that the run finished.*
-
-No database software is required for this lab: you can read the JSON export and screenshot above. To inspect the tables yourself, download the [**teaching database (.db)**]({{ '/downloads/lab1-demo.db' | relative_url }}){:download="lab1-demo.db"} and open it with a SQLite viewer; see the [data notes]({{ '/downloads/lab1-demo-data.md' | relative_url }}) for details.
-
-**From saved row to next API request.** Saving a result in SQLite does not make it visible to the model on its own. [SessionStore](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/store.ts#L188) provides access to the saved history. During request preparation, [toLLMMessages()](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/runner/to-llm-message.ts#L208) separates the assistant's tool calls from their results, producing an `assistant` message and `tool` result messages:
-
-```text
-208  const results = message.content
-       ...
-214    .map(Message.tool)
-       ...
-216  return [
-217    Message.make({ id: message.id, role: "assistant", content: meaningful, metadata: message.metadata }),
-218    ...results,
-219  ]
-```
-
-Compare the single database row above with [**#15 → Request → Raw request → REQUEST BODY**]({{ '/downloads/lab1-trace-demo.html' | relative_url }}#/session/ses_e3b26034dffevfCDf3plyBVSPC/record/15){:target="_blank" rel="noopener"} (revisited from [Section 1.2]({{ '/lessons/harness-components/agentic-loop/#12-from-tool-calls-to-the-next-request' | relative_url }})):
-
-<div markdown="0">
-  <a href="{{ '/assets/lab-02/15-request-numbered.html' | relative_url }}" target="_blank" rel="noopener" aria-label="Enlarge #15 request with numbered messages">
-    {% include trace15-numbered.html %}
-  </a>
-</div>
-
-For `chunk_pdfs.py`, look at how the stored format becomes the sent format:
-
-- **Stored in SQLite:** the `write` call and its result sit together inside one `assistant` record.
-- **Sent in #15:** the `write` call appears in `assistant.tool_calls` **(1)** and its result in a separate `role: "tool"` message **(2)**.
-- **Matched by ID:** **A** marks the same call ID (`88827f2b-6206-4d3a-9551-bb526b54219c`) linking the stored record, the tool call, and the tool result.
-
-Because stored history in SQLite and the context sent to the model are separate, OpenCode can shorten what it sends in long sessions without losing the saved record.
-
-<details markdown="1">
-<summary>Optional: Inspect Your Own Session</summary>
-
-To inspect your own Lab 1 session locally without opening SQLite directly, run these commands in your `opencode-lab1/` folder (see the [Paths](https://opencode.ai/docs/cli/#paths) and [Session](https://opencode.ai/docs/cli/commands/#session) docs):
+**Inspect your own session.** Run these commands in your `opencode-lab1/` folder (see the [Paths](https://opencode.ai/docs/cli/#paths) and [Session](https://opencode.ai/docs/cli/commands/#session) docs):
 
 ```sh
 opencode debug paths db
@@ -204,47 +204,44 @@ The first command prints where your local SQLite database is stored. After findi
 
 </details>
 
-## 2.3 Managing Long Context: Compaction
+## 2.3 Compaction: Staying Within the Context Window
 
-Every model has a finite context window. As file contents, command outputs, and conversation turns accumulate, resending the entire history on every request eventually runs out of room. In Lab 1, we noted that OpenCode can trigger **Compaction** when a session approaches that limit.
+Every model has a finite context window, and sending ever-longer histories also increases cost, latency, and distraction. As file contents, command outputs, and messages accumulate, OpenCode can trigger **Compaction** before a session hits its context limit (or when you run `/compact`).
 
-In summary-based compaction, [SessionCompaction](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/compaction.ts#L290) asks the model to summarize earlier work into a structured checkpoint while keeping the most recent messages verbatim for later requests. Two boundaries matter:
+Our Lab 1 Demo Trace did not trigger compaction, so we examine one common implementation in OpenCode: summarizing earlier messages.
 
-- Compaction does **not** shrink or delete the saved history in SQLite; it changes what later model requests include.
-- A summary is lossy—it preserves key state rather than every earlier detail.
+**1. When it triggers.** Before preparing each model request, [SessionRunnerLLM](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/runner/llm.ts#L217) estimates the input size and calls `compaction.compact()` to check whether compaction is needed.
 
-Our 20-call Lab 1 Demo Trace stayed within the model's context window and did not trigger compaction during that run, so below we inspect how compaction works directly in OpenCode's source code.
-
-**Where compaction runs in the loop.** Inside `runStep()`—right before `context.request.primary()` builds the request we saw in Section 1.2—[SessionRunnerLLM](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/runner/llm.ts#L217) estimates the prompt size and calls `compaction.compact()` for automatic compaction. If compaction runs, OpenCode reloads the compacted context before preparing and sending the next model request.
-
-**What the summary prompt asks for.** Compaction is not a vague "please summarize" request. [SessionCompaction](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/compaction.ts#L165) sends a strict handoff template:
+**2. How it summarizes (a separate model request).** Inside `compaction.compact()`, [SessionCompaction](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/compaction.ts#L290) makes a separate model request. Using the same `SessionModelRequest` pipeline from Section 2.1, it sends the conversation history along with a final `user` message containing a [summary instruction](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/compaction.ts#L216), a handoff template, and formatting rules. Below is the first half of the template section ([compaction.ts](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/compaction.ts#L165)):
 
 ```text
 167  ## Objective
 168  - [one or two brief sentences describing what the user is trying to accomplish]
 169
 170  ## Requirements
-     ...
+171  - [constraints, preferences, requirements, and scope boundaries stated by the user, or "(none)"]
+172
 173  ## Decisions
-     ...
+174  - [decisions already made and why, or "(none)"]
+175
 176  ## Work State
      ...
 178  ### Completed
-     ...
+179  - [goals that have been completed; otherwise "(none)"]
+180
 181  ### Active
-     ...
+182  - [goals currently being worked on; otherwise "(none)"]
+183
 184  ### Blocked
+185  - [anything blocking progress, and why; otherwise "(none)"]
      ...
-187  ## Next Move
-     ...
-190  ## Relevant Files
-     ...
-194  ## Important Context
 ```
 
-Its [rules](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/compaction.ts#L201) instruct the model to preserve exact file paths, symbols, commands, and error strings, while [leaving out](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/compaction.ts#L208) repository instructions like `AGENTS.md` because OpenCode injects fresh instructions separately.
+The formatting [rules](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/compaction.ts#L201) right below the template require keeping exact file paths, symbols, commands, and error strings, and tell the model not to call tools.
 
-**What later requests receive.** Once a compaction checkpoint is saved, [toLLMMessages()](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/runner/to-llm-message.ts#L297) sends it to the model as a `user` message wrapped in `<conversation-checkpoint>`, containing the summary and the kept recent context in place of the older history it covers:
+**3. How the summary is saved.** [SessionMessageUpdater](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/message-updater.ts#L427) saves the returned summary in a separate `type = "compaction"` row in SQLite's `session_message` table, rather than overwriting the original base history data.
+
+**4. How later requests use it.** OpenCode then reloads the compacted context before sending the next model request. On subsequent calls, [toLLMMessages()](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/runner/to-llm-message.ts#L297) replaces the older history covered by that compaction row with one `user` message wrapped in `<conversation-checkpoint>` (containing `<summary>` and an optional `<recent-context>` block), followed by any newer messages:
 
 ```text
 297  const kept = SessionRecentText.kept(message)
@@ -264,5 +261,12 @@ Its [rules](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c
 311    }),
 312  ]
 ```
+
+Compaction saves space in the context window, but a summary may leave out details. The original messages remain in storage even when the model no longer sees them.
+
+## References
+
+- [Anthropic: Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents)
+- [Claude Code: Explore the context window](https://code.claude.com/docs/en/context-window)
 
 {% include lesson-navigation.html previous_url="/lessons/harness-components/agentic-loop/" previous_title="The Agentic Loop" next_url="/lessons/harness-components/agent-skills/" next_title="Agent Skills" %}

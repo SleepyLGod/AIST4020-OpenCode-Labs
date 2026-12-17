@@ -10,16 +10,13 @@ permalink: /lessons/harness-components/planning-and-execution/
 
 In Lab 1, before writing `chunk_pdfs.py`, we switched to **Plan** mode ([#13]({{ '/downloads/lab1-trace-demo.html' | relative_url }}#/session/ses_e3b26034dffevfCDf3plyBVSPC/record/13){:target="_blank" rel="noopener"}). OpenCode proposed a design without touching any project files, and reminded us at the end of its reply to switch to **Build** before implementing. Only after we switched to **Build** ([#14–#20]({{ '/downloads/lab1-trace-demo.html' | relative_url }}#/session/ses_e3b26034dffevfCDf3plyBVSPC/record/14){:target="_blank" rel="noopener"}) did it create files and run tests.
 
-Separating **planning** from **execution** is a general **plan-and-execute** workflow across modern coding agents—including **OpenCode** (`Plan` / `Build`), **Claude Code** (Plan Mode), and **OpenAI Codex** (`/plan`). Instead of letting the model edit files immediately, the harness splits work into read-only planning and execution for two reasons:
+Separating **planning** from **execution** is a common **plan-and-execute** workflow across modern coding agents—including [**OpenCode**](https://opencode.ai/docs/agents/#built-ins) (`Plan` / `Build`), [**Claude Code**](https://code.claude.com/docs/en/common-workflows#plan-before-editing) (Plan Mode), and [**OpenAI Codex**](https://developers.openai.com/codex) (`/plan`).
 
-- **Safe exploration:** the model can inspect the repository without accidentally editing files or running destructive commands.
-- **Multi-turn alignment:** you and the model can clarify requirements and revise the approach over several turns before touching any code.
-
-Where does OpenCode put these rules—in **code and permissions**, in **harness reminders**, or in **your own instructions**?
+OpenCode implements **Plan** and **Build** as two built-in agents in the `/agents` menu. Switching between them changes the **tool permissions** that control what the model can do. OpenCode also adds a **built-in reminder prompt** (`<system-reminder>`) to tell the model how to behave in the new mode.
 
 ## 4.1 Plan Mode: Read-Only Boundaries and Multi-Turn Discussion
 
-**1. Code and permissions (the read-only boundary).** OpenCode represents primary modes like Plan and Build as built-in agents (the `/agents` menu from Lab 1). [PlanPlugin](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/plugin/plan.ts#L34) defines Plan as a read-only agent, allows the `question` tool, and denies `edit` everywhere except its own `~/.opencode/plan` folder:
+**1. Tool permissions (what the model can call).** [PlanPlugin](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/plugin/plan.ts#L34) configures the built-in `Plan` agent to allow the [`question` tool](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/tool/plugin/question.ts#L12)—so the model can ask you clarifying questions—and to deny file edits everywhere except `~/.opencode/plan`:
 
 ```text
 34  editor.update(plan, (item) => {
@@ -32,9 +29,12 @@ Where does OpenCode put these rules—in **code and permissions**, in **harness 
 41  })
 ```
 
-Our Lab 1 project's `opencode.json` tightens Plan mode further by denying both `edit` and `shell` on `*` outright (overriding the plan-folder exception above). When `SessionContext.select()` builds the tool list in [**Section 2.1**]({{ '/lessons/harness-components/context-and-memory/#21-context-management-preparing-each-model-request' | relative_url }}), [Tool.snapshot()](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/tool.ts#L255) removes any wholly disabled tool before the request is sent. Open [**#13 → Request → Raw request → REQUEST BODY**]({{ '/downloads/lab1-trace-demo.html' | relative_url }}#/session/ses_e3b26034dffevfCDf3plyBVSPC/record/13){:target="_blank" rel="noopener"}: the `tools` array contains only **6** read-only and clarifying tools (`glob`, `grep`, `read`, `skill`, `webfetch`, `question`)—`write`, `edit`, and `shell` are not even sent to the model. Read-only mode is enforced in code, not just by wording.
+*Here, the `edit` permission covers both the `edit` and `write` tools, and `directory` points to `~/.opencode/plan`—the folder where OpenCode saves a plan document if you explicitly ask for one.*
+{: .fs-3 }
 
-**2. Harness `<system-reminder>` (multi-turn discussion).** Permissions block edits, while [PlanPlugin's `enter` reminder](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/plugin/plan.ts#L14) tells the model how to behave in conversation:
+You can also customize Plan mode's permissions per project. Remember Lab 1's starter folder? It included a config file we did not need to touch in Lab 1: `./opencode.json`. We examine its permission rules in [Section 6]({{ '/lessons/harness-components/guardrails/' | relative_url }}); if you open it now, you will see its `plan` rules deny both `edit` and `shell` for all paths (`*`), overriding the `~/.opencode/plan` exception above.
+
+**2. Mode `<system-reminder>` (how the model should behave).** Permissions control which tools are available to the model, while [PlanPlugin's `enter` reminder](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/plugin/plan.ts#L14) encourages the model to discuss the plan directly with you, avoid modifying files, and wait until you switch agents:
 
 ```text
 14  const enter = (directory: string) => `<system-reminder>
@@ -47,16 +47,19 @@ Our Lab 1 project's `opencode.json` tightens Plan mode further by denying both `
 21  </system-reminder>`
 ```
 
-When we switched to Plan before `#13`, [PlanPlugin](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/plugin/plan.ts#L75) inserted this block as a `role: "user"` message right before our prompt. Because you stay in Plan mode until you switch agents (line 20), planning is **multi-turn**: you can ask follow-up questions and refine the plan across several turns before anything is implemented.
+**How does OpenCode apply both when you switch to Plan?** Take [**#13 → Request → Raw request → REQUEST BODY**]({{ '/downloads/lab1-trace-demo.html' | relative_url }}#/session/ses_e3b26034dffevfCDf3plyBVSPC/record/13){:target="_blank" rel="noopener"}, built by the previously introduced **Prepare model input** step:
 
-**3. Asking clarifying questions.** Allowing the `question` tool (line 38) lets the model ask structured questions; it does not require the model to ask first. The Plan reminder above tells it to discuss the plan, but does not explicitly encourage clarifying questions. Our Lab 1 `AGENTS.md` does: "Understand the goal first. Ask when an important requirement is unclear."
+- **Blocked tools are stripped on every request:** As long as you stay in Plan mode, [Tool.snapshot()](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/tool.ts#L255) removes every wholly denied tool before each request is sent. In `#13`, the `tools` array contains only **6** read-only and clarifying tools (`glob`, `grep`, `read`, `skill`, `webfetch`, `question`)—`write`, `edit`, and `shell` are not even sent to the model.
+- **The `enter` reminder is added to `messages`:** When you switch to Plan, [PlanPlugin](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/plugin/plan.ts#L75) inserts the `<system-reminder>` block above as a `user` message right before your new user prompt. This reminder is inserted once and remains in the saved session history for subsequent requests.
+
+The `question` tool lets the model ask you questions. You can tell it when to ask in `AGENTS.md` or in your prompt. For example, our Lab 1 `AGENTS.md` says: *"Understand the goal first. Ask when an important requirement is unclear."*
 
 ## 4.2 Switching to Build Mode: Lifting Restrictions
 
-When we switched to **Build** before `#14`, two things changed together:
+Switching to **Build** before `#14` changed both the available tools and the model's instructions:
 
-1. **Editing and shell tools returned:** `Tool.snapshot(permissions)` restored the blocked tools—including `write`, `edit`, and `shell`—bringing [**#14 → Request**]({{ '/downloads/lab1-trace-demo.html' | relative_url }}#/session/ses_e3b26034dffevfCDf3plyBVSPC/record/14){:target="_blank" rel="noopener"} from **6** tools back to **10** so `#14 Response` could emit `write` calls.
-2. **A `leave` reminder canceled the earlier Plan reminder:** Because `#13`'s Plan reminder is still in the replayed message history ([Section 2.1]({{ '/lessons/harness-components/context-and-memory/#21-context-management-preparing-each-model-request' | relative_url }})), [PlanPlugin](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/plugin/plan.ts#L23) injects a second reminder right before `#14`'s prompt:
+1. **Previously blocked tools were restored:** `write`, `edit`, `shell`, and `opencode_worktree_remove` returned to the `tools` array, bringing [**#14 → Request**]({{ '/downloads/lab1-trace-demo.html' | relative_url }}#/session/ses_e3b26034dffevfCDf3plyBVSPC/record/14){:target="_blank" rel="noopener"} from **6** tools back to **10** so the model could create files and run tests.
+2. **A `leave` reminder told the model that Plan mode had ended.** [PlanPlugin](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/plugin/plan.ts#L23) inserted it as a `user` message just before our implementation prompt in #14:
 
 ```text
 23  const leave = `<system-reminder>
@@ -68,10 +71,11 @@ You can see it directly in `#14 → Request → Raw request → REQUEST BODY`, r
 
 [![#14 Raw request: the Plan/Build reminder outlined in red]({{ '/assets/lab-02/05-reminder-highlighted.png' | relative_url }})]({{ '/assets/lab-02/05-reminder-highlighted.png' | relative_url }}){:target="_blank" rel="noopener"}
 
-| Layer | What it controls in OpenCode's Plan → Build workflow |
-|---|---|
-| **Code & permissions** (`PlanPlugin` + `opencode.json`) | In Lab 1, our Plan-mode settings exclude `write`, `edit`, and `shell` from the tools offered to the model. Switching to Build makes them available again, but their use still follows the project's permission rules. |
-| **Harness `<system-reminder>`** (`PlanPlugin`) | Guides multi-turn behavior: tells the model to discuss without implementing until you switch agents, then cancels Plan instructions in Build. |
-| **Your instructions** (`AGENTS.md` / user prompt) | Shapes how the model plans—such as encouraging it to ask clarifying questions before proposing a plan. |
+## References
+
+- [OpenCode: Built-in Build and Plan agents](https://opencode.ai/docs/agents/#built-ins)
+- [Claude Code: Plan before editing](https://code.claude.com/docs/en/common-workflows#plan-before-editing)
+- [OpenAI Codex](https://developers.openai.com/codex)
+- [Anthropic: Building effective agents](https://www.anthropic.com/research/building-effective-agents)
 
 {% include lesson-navigation.html previous_url="/lessons/harness-components/agent-skills/" previous_title="Agent Skills" next_url="/lessons/harness-components/tool-use/" next_title="Tool Use" %}
