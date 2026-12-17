@@ -8,7 +8,7 @@ permalink: /lessons/harness-components/tool-use/
 
 # 5. Tool Use
 
-In [Section 2.1]({{ '/lessons/harness-components/context-and-memory/#21-context-management-preparing-each-model-request' | relative_url }}), we saw the JSON definition of `write` inside `#14`'s `tools` array; in [Section 1.2]({{ '/lessons/harness-components/agentic-loop/#12-from-tool-calls-to-the-next-request' | relative_url }}), the model replied with two `write` calls and OpenCode created `chunk_pdfs.py` and `test_chunk_pdfs.py`. In an agent harness, **Tool Use** connects those two sides: telling the model how to call a tool, and validating and running the local code when the model asks for it.
+Switching to **Build** makes the `write` tool available to the model. When the model returns a response containing a `write` tool call, how does OpenCode turn that call into an actual file?
 
 ## 5.1 Defining and Registering a Tool
 
@@ -62,7 +62,7 @@ During registration, [tool/runtime.ts](https://github.com/anomalyco/opencode/blo
 
 ## 5.2 Before and After a Model Call
 
-**Before the call.** During the **Prepare model input** step ([Section 2.1]({{ '/lessons/harness-components/context-and-memory/#21-context-management-preparing-each-model-request' | relative_url }})), OpenCode filters the registered tools using the current mode's permissions—for example, excluding `write` in Plan mode ([Section 4.1]({{ '/lessons/harness-components/planning-and-execution/#41-plan-mode-read-only-boundaries-and-multi-turn-discussion' | relative_url }})). For each tool that remains available, OpenCode converts its stored definition into the API format and places its `inputSchema` under `function.parameters` inside the request's **`tools` array** (matching the `write` JSON block shown in Section 2.1).
+**Before the call.** During the **Prepare model input** step ([Section 2.1]({{ '/lessons/harness-components/context-and-memory/#21-context-management-preparing-each-model-request' | relative_url }})), OpenCode filters the registered tools using the current mode's permissions—for example, excluding `write` in Plan mode under our Lab 1 settings ([Section 4.1]({{ '/lessons/harness-components/planning-and-execution/#41-plan-mode-read-only-boundaries-and-multi-turn-discussion' | relative_url }})). For each tool that remains available, OpenCode converts its stored definition into the API format and places its `inputSchema` under `function.parameters` inside the request's **`tools` array** (matching the `write` JSON block shown in Section 2.1).
 
 **After the response.** OpenCode [looks up each requested tool by name](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/tool.ts#L313) among the tools available for this request. In #14, both calls specify `function.name: "write"`.
 
@@ -80,7 +80,10 @@ The shared `execute` function in [tool/runtime.ts](https://github.com/anomalyco/
 61    })
 ```
 
-1. **Validate the call:** OpenCode first [checks](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/tool.ts#L306) that the requested tool is enabled for this request and validates the model's JSON arguments against `Input` (`decodeInput()`). If the tool is unavailable or any argument is invalid, OpenCode returns an error as the tool result so the model can correct its call on the next turn.
+1. **Validate the call:** OpenCode [checks](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/tool.ts#L306) that the requested tool is available and validates the arguments against that tool's input schema (`decodeInput()`). If validation fails, OpenCode returns the error as a tool result so the model can correct its call.
+
+   For example, in [**#4 → Response**]({{ '/downloads/lab1-trace-demo.html' | relative_url }}#/session/ses_e3b26034dffevfCDf3plyBVSPC/record/4){:target="_blank" rel="noopener"}, the model called `question` without the required `options` field. OpenCode reported `questions[0].options: Missing key` in [**#5 → Request**]({{ '/downloads/lab1-trace-demo.html' | relative_url }}#/session/ses_e3b26034dffevfCDf3plyBVSPC/record/5){:target="_blank" rel="noopener"}, and the model retried with `options` in [**#5 → Response**]({{ '/downloads/lab1-trace-demo.html' | relative_url }}#/session/ses_e3b26034dffevfCDf3plyBVSPC/record/5){:target="_blank" rel="noopener"}.
+
 2. **Execute the tool:** Once the arguments are valid, OpenCode calls the tool's `execute` function from Section 5.1. For `chunk_pdfs.py` in #14, it returns `"Created file successfully: chunk_pdfs.py"`.
 
 Session storage then saves that result in SQLite ([Section 2.2]({{ '/lessons/harness-components/context-and-memory/#22-memory-saving-and-reusing-session-history' | relative_url }})), and the loop runner sends it back to the model in `#15` ([Section 1.2]({{ '/lessons/harness-components/agentic-loop/#12-from-tool-calls-to-the-next-request' | relative_url }})).

@@ -32,7 +32,7 @@ OpenCode implements **Plan** and **Build** as two built-in agents in the `/agent
 *Here, the `edit` permission covers both the `edit` and `write` tools, and `directory` points to `~/.opencode/plan`—the folder where OpenCode saves a plan document if you explicitly ask for one.*
 {: .fs-3 }
 
-You can also customize Plan mode's permissions per project. Remember Lab 1's starter folder? It included a config file we did not need to touch in Lab 1: `./opencode.json`. We examine its permission rules in [Section 6]({{ '/lessons/harness-components/guardrails/' | relative_url }}); if you open it now, you will see its `plan` rules deny both `edit` and `shell` for all paths (`*`), overriding the `~/.opencode/plan` exception above.
+You can also customize Plan mode's permissions per project. The [starter project from Lab 1]({{ '/lessons/getting-started/explore/' | relative_url }}) includes `./opencode.json`, which disables both file editing and shell commands in Plan mode, even preventing OpenCode from saving plan files. We will examine these permission rules in [Section 6]({{ '/lessons/harness-components/guardrails/#61-level-1--level-2-from-instructions-to-permission-rules' | relative_url }}).
 
 **2. Mode `<system-reminder>` (how the model should behave).** Permissions control which tools are available to the model, while [PlanPlugin's `enter` reminder](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/plugin/plan.ts#L14) encourages the model to discuss the plan directly with you, avoid modifying files, and wait until you switch agents:
 
