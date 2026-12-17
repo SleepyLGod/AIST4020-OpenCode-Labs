@@ -2,6 +2,7 @@
 layout: default
 title: "Lab 2: Harness Engineering Overview"
 nav_exclude: true
+search_exclude: true
 has_children: true
 has_toc: false
 permalink: /lessons/harness-engineering/

@@ -12,7 +12,7 @@ In this lab, we will use **[OpenCode](https://opencode.ai/)**, an open-source co
 agent, to build a PDF processing tool from scratch without writing the application
 code ourselves. We will give it working instructions,
 install a Skill, discuss a plan, and let it implement and check the result.
-Later labs will explain the concepts and engineering behind the features we use here.
+Lab 2 will explain the concepts and engineering behind the features we use here.
 
 1. [Set Up OpenCode]({{ '/lessons/getting-started/install/' | relative_url }})
 2. [Prepare Your Project with OpenCode]({{ '/lessons/getting-started/explore/' | relative_url }})

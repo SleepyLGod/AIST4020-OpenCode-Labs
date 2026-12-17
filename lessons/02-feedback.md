@@ -4,6 +4,7 @@ title: "5. When OpenCode Continues or Stops"
 parent: "Lab 2: Harness Engineering Overview"
 nav_order: 5
 nav_exclude: true
+search_exclude: true
 permalink: /lessons/harness-engineering/feedback/
 ---
 

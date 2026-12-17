@@ -4,6 +4,7 @@ title: "4. Executing the Model's Tool Calls"
 parent: "Lab 2: Harness Engineering Overview"
 nav_order: 4
 nav_exclude: true
+search_exclude: true
 permalink: /lessons/harness-engineering/tool-execution/
 ---
 

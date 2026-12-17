@@ -4,6 +4,7 @@ title: "1. Preparation"
 parent: "Lab 2: Harness Engineering Overview"
 nav_order: 1
 nav_exclude: true
+search_exclude: true
 permalink: /lessons/harness-engineering/preparation/
 ---
 

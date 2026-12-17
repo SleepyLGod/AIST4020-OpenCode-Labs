@@ -4,6 +4,7 @@ title: "2. The Agent Harness: An Overview"
 parent: "Lab 2: Harness Engineering Overview"
 nav_order: 2
 nav_exclude: true
+search_exclude: true
 permalink: /lessons/harness-engineering/overview/
 ---
 
