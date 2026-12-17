@@ -128,9 +128,7 @@ We then send this follow-up prompt:
 I have added rag-2005.11401v4.pdf to input/. Use the existing PDF tool to update output/chunks.jsonl for all papers. Check that every input PDF is represented and that there are no empty chunks or duplicate IDs. Save a short report to output/check-report.md. Keep the original PDFs unchanged. Use the installed Python environment without changing the tool or installing packages. Put any checking scripts in output/.
 ```
 
-With these permissions, OpenCode updates `./output/chunks.jsonl`, writes `./output/check_chunks.py`, and runs it without repeated approval prompts. The sandbox keeps `./input/` read-only:
-
-[![OpenCode CLI running output/check_chunks.py inside SRT with all checks passing]({{ '/assets/lab-02-components/guardrails-srt-result.png' | relative_url }})]({{ '/assets/lab-02-components/guardrails-srt-result.png' | relative_url }}){:target="_blank" rel="noopener"}
+With these permissions, OpenCode can run the PDF tool, update `output/chunks.jsonl`, and check the results without asking us to approve each command. The OS sandbox still prevents those commands from modifying the original PDFs in `input/`.
 
 Like any security layer, an OS sandbox still has limits depending on your configuration—see SRT's [security limitations](https://github.com/anthropics/sandbox-runtime#security-limitations).
 
