@@ -1,7 +1,7 @@
 ---
 layout: default
 title: "3. Agent Skills"
-parent: "Lab 2: Behind the Magic of OpenCode"
+parent: "Lab 2: Anatomy of OpenCode's Agent Harness"
 nav_order: 3
 permalink: /lessons/harness-components/agent-skills/
 ---

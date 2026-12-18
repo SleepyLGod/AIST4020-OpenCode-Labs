@@ -109,4 +109,4 @@ In Lab 2, we will use the demo trace to see how OpenCode works behind the scenes
 - [Agent Skills overview and specification](https://agentskills.io/home)
 - PDF Extraction: [Skill listing](https://www.skills.sh/claude-office-skills/skills/pdf-extraction) and [source repository](https://github.com/claude-office-skills/skills)
 
-{% include lesson-navigation.html previous_url="/lessons/getting-started/explore/" previous_title="Prepare Your Project with OpenCode" next_url="/lessons/harness-components/" next_title="Lab 2: Behind the Magic of OpenCode" %}
+{% include lesson-navigation.html previous_url="/lessons/getting-started/explore/" previous_title="Prepare Your Project with OpenCode" next_url="/lessons/harness-components/" next_title="Lab 2: Anatomy of OpenCode's Agent Harness" %}

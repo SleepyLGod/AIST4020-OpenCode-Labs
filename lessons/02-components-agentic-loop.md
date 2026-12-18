@@ -1,7 +1,7 @@
 ---
 layout: default
 title: "1. The Agentic Loop"
-parent: "Lab 2: Behind the Magic of OpenCode"
+parent: "Lab 2: Anatomy of OpenCode's Agent Harness"
 nav_order: 1
 permalink: /lessons/harness-components/agentic-loop/
 ---
@@ -128,4 +128,4 @@ This also explains why #13 took just one model call: the model returned a plan w
 - [Claude Code: The agentic loop](https://code.claude.com/docs/en/how-claude-code-works#the-agentic-loop)
 - [Anthropic: Building effective agents](https://www.anthropic.com/research/building-effective-agents)
 
-{% include lesson-navigation.html previous_url="/lessons/harness-components/" previous_title="Behind the Magic of OpenCode" next_url="/lessons/harness-components/context-and-memory/" next_title="Context and Memory Management" %}
+{% include lesson-navigation.html previous_url="/lessons/harness-components/" previous_title="Anatomy of OpenCode's Agent Harness" next_url="/lessons/harness-components/context-and-memory/" next_title="Context and Memory Management" %}

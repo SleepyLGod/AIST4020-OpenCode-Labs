@@ -1,7 +1,7 @@
 ---
 layout: default
 title: "2. Context and Memory Management"
-parent: "Lab 2: Behind the Magic of OpenCode"
+parent: "Lab 2: Anatomy of OpenCode's Agent Harness"
 nav_order: 2
 permalink: /lessons/harness-components/context-and-memory/
 ---

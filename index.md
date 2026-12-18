@@ -13,6 +13,6 @@ build a PDF processing tool; Lab 2 explains how its features work behind the sce
 
 Install OpenCode, connect a model, and build a project through conversation.
 
-[Lab 2: Behind the Magic of OpenCode]({{ '/lessons/harness-components/' | relative_url }})
+[Lab 2: Anatomy of OpenCode's Agent Harness]({{ '/lessons/harness-components/' | relative_url }})
 
 Follow Lab 1's trace, session data, and source code to see how OpenCode's harness components work together.

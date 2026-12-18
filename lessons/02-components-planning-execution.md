@@ -1,7 +1,7 @@
 ---
 layout: default
 title: "4. Planning and Execution"
-parent: "Lab 2: Behind the Magic of OpenCode"
+parent: "Lab 2: Anatomy of OpenCode's Agent Harness"
 nav_order: 4
 permalink: /lessons/harness-components/planning-and-execution/
 ---

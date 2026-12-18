@@ -1,13 +1,13 @@
 ---
 layout: default
-title: "Lab 2: Behind the Magic of OpenCode"
+title: "Lab 2: Anatomy of OpenCode's Agent Harness"
 nav_order: 3
 has_children: true
 has_toc: false
 permalink: /lessons/harness-components/
 ---
 
-# Behind the Magic of OpenCode: Harness Engineering
+# Anatomy of OpenCode's Agent Harness
 
 Imagine building the PDF tool from Lab 1 with just you and a model, without OpenCode. First, you describe the tools the model can request and the inputs they need. The model asks to run a test; you run it and send back the output. You also keep the conversation history and include the relevant messages in the next request. You repeat this process as the task progresses.
 
