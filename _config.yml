@@ -10,6 +10,7 @@ heading_anchors: true
 color_scheme: light
 footer_content: "AIST4020 · OpenCode case study"
 exclude:
+  - AGENTS.md
   - archive/
   - README.md
   - Gemfile

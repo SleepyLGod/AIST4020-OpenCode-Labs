@@ -11,10 +11,10 @@ website-building tools.
 
 ```sh
 bundle install
-bundle exec jekyll serve --host 127.0.0.1 --port 4000
+bundle exec jekyll serve --host 127.0.0.1 --port 4183
 ```
 
-Open <http://127.0.0.1:4000/> for the lessons. The trace dashboard used while
+Open <http://127.0.0.1:4183/> for the lessons. The trace dashboard used while
 running OpenCode is separate from this course website.
 
 ## Lab 2 and offline review
@@ -28,21 +28,25 @@ Images are in `assets/lab-02/` and `assets/lab-02-components/`; imported Page pr
 The tracer guide is `downloads/opencode-tracer-usage.md`, a Markdown copy of
 the installer's README linked from Preparation, not a lesson or demo subpage.
 
-Build once, then serve locally with Node.js:
+Alternatively, build once and serve the same preview with Node.js:
 
 ```sh
-bundle exec jekyll build --baseurl "" --destination /tmp/opencode-site
-node scripts/serve_site.mjs /tmp/opencode-site 4182
+bundle exec jekyll build --baseurl ""
+node scripts/serve_site.mjs _site 4183
 ```
 
-To create an offline folder and ZIP from that same build:
+Only when an offline review is requested, run this after building `_site/`:
 
 ```sh
-python3 scripts/export_offline.py /tmp/opencode-site /tmp/opencode-labs-review
+python3 scripts/export_offline.py _site --review
 ```
 
-Choose an unused export directory. Open `Start.command` in the exported
-folder on macOS, or run `node serve_site.mjs . 4182`. Reading needs no Ruby,
+This updates `.local-checks/offline/opencode-labs-review.zip` after checking
+the links and ZIP integrity. For a separate folder and ZIP, pass an unused
+destination path instead of `--review`.
+
+Unzip the package and open `Start.command` on macOS, or run
+`node serve_site.mjs . 4182` in the extracted folder. Reading needs no Ruby,
 Jekyll, npm install, or internet connection. Lab 2's pinned source links
 point to bundled source files; external reference websites still need a
 connection. Running OpenCode against a model is separate from offline reading.
