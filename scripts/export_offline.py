@@ -3,11 +3,15 @@
 import argparse
 from pathlib import Path
 import shutil
+from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from build_source_pages import build as build_source_pages
+from check_site import check
 
 ROOT = Path(__file__).resolve().parents[1]
+REVIEW_ZIP = ROOT / '.local-checks/offline/opencode-labs-review.zip'
+REVIEW_MARKER = b'OpenCode Labs review ZIP'
 
 
 def export(site: Path, destination: Path) -> Path:
@@ -54,9 +58,38 @@ def export(site: Path, destination: Path) -> Path:
     return archive
 
 
+def export_review(site: Path) -> Path:
+    """Replace only the managed review ZIP after validating the new package."""
+    folder = REVIEW_ZIP.parent
+    if folder.resolve() != folder or REVIEW_ZIP.is_symlink():
+        raise ValueError('The review path must not use symlinks.')
+    if folder.is_relative_to(site.resolve()):
+        raise ValueError('Export outside the built site folder.')
+    if REVIEW_ZIP.exists():
+        with ZipFile(REVIEW_ZIP) as previous:
+            if previous.comment != REVIEW_MARKER:
+                raise FileExistsError('Refusing to replace an unrelated ZIP.')
+
+    folder.mkdir(parents=True, exist_ok=True)
+    # Stage on the same filesystem so the final replacement is atomic.
+    with TemporaryDirectory(dir=folder) as staging:
+        destination = Path(staging) / REVIEW_ZIP.stem
+        archive = export(site, destination)
+        if check(destination, ''):
+            raise ValueError('Offline site has broken links.')
+        with ZipFile(archive, 'a') as bundle:
+            bundle.comment = REVIEW_MARKER
+        with ZipFile(archive) as bundle:
+            if bad_file := bundle.testzip():
+                raise ValueError(f'Corrupt file in review ZIP: {bad_file}')
+        return archive.replace(REVIEW_ZIP)
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('site', type=Path)
-    parser.add_argument('destination', type=Path)
+    target = parser.add_mutually_exclusive_group(required=True)
+    target.add_argument('destination', type=Path, nargs='?')
+    target.add_argument('--review', action='store_true', help='Update the current review ZIP only.')
     args = parser.parse_args()
-    print(export(args.site, args.destination))
+    print(export_review(args.site) if args.review else export(args.site, args.destination))
