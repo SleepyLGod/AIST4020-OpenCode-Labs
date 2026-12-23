@@ -1,1 +1,4 @@
 <link rel="stylesheet" href="{{ '/assets/fonts/carlito/font-face.css' | relative_url }}">
+{% if page.url contains '/lessons/getting-started/' or page.url contains '/lessons/harness-components/' %}
+  <script defer src="{{ '/assets/lesson-toc.js' | relative_url }}"></script>
+{% endif %}

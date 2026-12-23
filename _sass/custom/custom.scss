@@ -98,6 +98,63 @@ body .nav-list .nav-list-item {
   summary { cursor: pointer; font-weight: 600; }
 }
 
+.main-content .lesson-toc {
+  font-size: 0.9375rem;
+  line-height: 1.4;
+
+  summary { color: $link-color; margin-bottom: 0.5rem; }
+  strong { display: none; }
+  a {
+    display: block;
+    padding: 0.45rem 0 0.45rem 0.875rem;
+    border-left: 2px solid $border-color;
+    color: $body-text-color;
+    text-decoration: none;
+    background-image: none;
+
+    &:hover { color: $link-color; text-decoration: underline; }
+    &[aria-current] {
+      color: $link-color;
+      border-color: $link-color;
+    }
+  }
+
+  & ~ h2 { scroll-margin-top: 1.5rem; }
+}
+
+// Center the three columns without narrowing the theme's reading column.
+.has-toc-sidebar {
+  --toc-width: 13.5rem;
+  @media (min-width: 82rem) { --toc-width: 15.5rem; }
+  $sidebar: calc((100% - #{$nav-width + $content-width} - var(--toc-width)) / 2 + #{$nav-width});
+  .side-bar { width: $sidebar; }
+  .side-bar + .main { margin-left: $sidebar; }
+  main { position: relative; }
+
+  .lesson-toc {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(100% + #{$gutter-spacing});
+    width: var(--toc-width);
+    padding-right: 1.5rem;
+
+    summary { display: none; }
+    details {
+      position: sticky;
+      top: 2rem;
+      margin: 0.5rem 0 0;
+      max-height: calc(100vh - 4rem);
+      overflow-y: auto;
+    }
+    strong {
+      display: block;
+      color: $body-heading-color;
+      margin-bottom: 0.625rem;
+    }
+  }
+}
+
 // Connection dialogs form a pair on desktop and a sequence on narrow screens.
 .main-content .connection-screens {
   display: grid;
