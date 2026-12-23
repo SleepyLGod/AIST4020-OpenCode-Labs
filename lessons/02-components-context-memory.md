@@ -8,9 +8,9 @@ permalink: /lessons/harness-components/context-and-memory/
 
 # 2. Context and Memory Management
 
-In Section 1, [#15]({{ '/downloads/lab1-trace-demo.html' | relative_url }}#/session/ses_e3b26034dffevfCDf3plyBVSPC/record/15){:target="_blank" rel="noopener"} included the `write` results from [#14]({{ '/downloads/lab1-trace-demo.html' | relative_url }}#/session/ses_e3b26034dffevfCDf3plyBVSPC/record/14){:target="_blank" rel="noopener"}, without another user prompt. In this run, OpenCode must include earlier messages and tool results in each new request for the model to use them.
+In Section 1, OpenCode included the tool results from [#14]({{ '/downloads/lab1-trace-demo.html' | relative_url }}#/session/ses_e3b26034dffevfCDf3plyBVSPC/record/14){:target="_blank" rel="noopener"} in [#15]({{ '/downloads/lab1-trace-demo.html' | relative_url }}#/session/ses_e3b26034dffevfCDf3plyBVSPC/record/15){:target="_blank" rel="noopener"} without another user prompt. How does it remember those results and prepare the next request?
 
-To keep continuity across calls, OpenCode saves past messages and tool results as **memory**. **Context management** is how OpenCode selects and organizes what the model sees on each call so it fits within the model's context window—including **compaction**, which summarizes older history while keeping recent messages.
+**Memory** stores session history. **Context management** determines what the model sees on each call. When the history grows too long, **compaction** summarizes older messages to save context space.
 
 ## 2.1 Context Management: Preparing Each Model Request
 

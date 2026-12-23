@@ -8,7 +8,7 @@ permalink: /lessons/harness-components/guardrails/
 
 # 6. Guardrails
 
-In Lab 1, we asked OpenCode to keep the original PDFs in `./input/` unchanged and save its results in `./output/`. **What actually stops a write to an original PDF?** A coding agent can guard against unwanted changes at three levels: **Level 1** guides the model with instructions, **Level 2** checks tool calls inside the harness through permissions, and **Level 3** restricts OpenCode and its child processes with an OS sandbox.
+In Lab 1, we asked OpenCode to keep the original PDFs in `./input/` unchanged and save its results in `./output/`. **What actually stops a write to an original PDF?** A coding agent can guard against unwanted changes at three levels: **instructions**, **permissions**, and **an OS sandbox**.
 
 [![Three levels of control: instructions to the model, OpenCode permission checks on tool calls, and OS-level sandboxing around OpenCode and child processes]({{ '/assets/lab-02-components/guardrails-overview.png' | relative_url }})]({{ '/assets/lab-02-components/guardrails-overview.png' | relative_url }}){:target="_blank" rel="noopener"}
 
@@ -68,7 +68,7 @@ For `./chunk_pdfs.py`, only the first rule (`*`) matches, producing `ask`. For t
 The three choices at the bottom behave differently:
 
 - **Allow once:** permits only this single call; future calls will pause again.
-- **Always allow:** permits this call and saves a project-level `allow` rule in OpenCode's local SQLite database, inside a separate `permission` table alongside [Section 2.2]({{ '/lessons/harness-components/context-and-memory/#22-memory-saving-and-reusing-session-history' | relative_url }})'s session tables. Subsequent writes like `./test_chunk_pdfs.py` proceed without pausing. This does not change `./opencode.json` or override explicit denials in the project's permission settings.
+- **Always allow:** saves a project-level `allow` rule in the `permission` table of OpenCode's local [SQLite database]({{ '/lessons/harness-components/context-and-memory/#22-memory-saving-and-reusing-session-history' | relative_url }}). Similar writes, such as `./test_chunk_pdfs.py`, can then proceed without approval. This does not change `./opencode.json` or override explicit `deny` rules.
 - **Reject:** declines the call, stops the current task, and waits for your next prompt. Unlike a `deny` rule, the model does not keep trying on its own.
 
 **Limits of tool-level permissions.** Tool-level rules alone hit two limits on multi-step tasks:
@@ -132,7 +132,7 @@ With these permissions, OpenCode can run the PDF tool, update `./output/chunks.j
 
 Like any security layer, an OS sandbox still has limits depending on your configuration—see SRT's [security limitations](https://github.com/anthropics/sandbox-runtime#security-limitations).
 
-**Optional: Try it yourself.** Reading this walkthrough is enough for the lab. If you want to test `srt` on a disposable copy of your completed `opencode-lab1/` folder, follow the official [SRT documentation](https://github.com/anthropics/sandbox-runtime)—setup varies across macOS, Linux/WSL2, and Windows, and you can also ask OpenCode or another coding assistant to help configure it for your OS. See the [SRT sandbox reference notes]({{ '/downloads/srt-sandbox-notes.md' | relative_url }}){:target="_blank" rel="noopener"} for our macOS/Linux reference configuration.
+**Optional: Try it yourself.** This experiment is not required. To try it, use a disposable copy of your completed `opencode-lab1/` project. Follow the [SRT documentation](https://github.com/anthropics/sandbox-runtime) to install `srt` for your operating system, then see our [sandbox reference notes]({{ '/downloads/srt-sandbox-notes.md' | relative_url }}){:target="_blank" rel="noopener"} for a Python write test and an example OpenCode configuration for macOS/Linux.
 
 ## References
 

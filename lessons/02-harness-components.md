@@ -9,11 +9,9 @@ permalink: /lessons/harness-components/
 
 # Anatomy of OpenCode's Agent Harness
 
-Imagine building the PDF tool from Lab 1 with just you and a model, without OpenCode. First, you describe the tools the model can request and the inputs they need. The model asks to run a test; you run it and send back the output. You also keep the conversation history and include the relevant messages in the next request. You repeat this process as the task progresses.
+Imagine building the PDF tool from Lab 1 with just you and a model. When the model asks to run tests, you have to run them yourself and send back the results. OpenCode handles this work for you.
 
-With OpenCode, you state your task requirements and approve the actions you agree to. OpenCode manages the model calls and tool execution for you. The software around the model that organizes this work is the **agent harness**. Designing how its components work together is **harness engineering**.
-
-The table below connects the concepts behind these behaviors to OpenCode's components:
+The software that coordinates the model, its tools, and its context is called an **agent harness**. Designing how these components work together is **harness engineering**.
 
 | Concept | OpenCode Components | In Lab 1 |
 |---|---|---|

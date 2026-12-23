@@ -14,11 +14,11 @@ In the [**Demo Trace from Lab 1**]({{ '/lessons/getting-started/trace/' | relati
 - Propose a plan ([#13]({{ '/downloads/lab1-trace-demo.html' | relative_url }}#/session/ses_e3b26034dffevfCDf3plyBVSPC/record/13){:target="_blank" rel="noopener"}): 1 model call, with no tool calls.
 - Implement the plan, run tests, and report the results ([#14–#20]({{ '/downloads/lab1-trace-demo.html' | relative_url }}#/session/ses_e3b26034dffevfCDf3plyBVSPC/record/14){:target="_blank" rel="noopener"}): 7 model calls.
 
-How did OpenCode turn one user prompt into 7 (or 11) model calls in a row without us prompting again at each step—while the planning prompt took just one?
+Why did some tasks require multiple model calls, while planning took just one?
 
-OpenCode drives each task with an **[agentic loop](https://code.claude.com/docs/en/how-claude-code-works#the-agentic-loop)**, combining a model that reasons with tools that act. Each time, the model decides what to do next; when it requests tools, OpenCode executes the allowed tools and sends their results back in the next model request. Repeating this cycle lets OpenCode gather context, take action, and verify results—adapting to the task instead of running a fixed number of calls.
+OpenCode runs an **[agentic loop](https://code.claude.com/docs/en/how-claude-code-works#the-agentic-loop)**. The model decides what to do next, and OpenCode executes the requested tools when permitted and sends the results back to the model. This allows the agent to gather context, take action, and verify results.
 
-Below, we follow the final task (#14–#20) alongside OpenCode's source code to see how the loop continues and when OpenCode stops and returns control to you.
+Let's follow the implementation task (#14–#20) to see how this works.
 
 ## 1.1 How OpenCode Runs the Loop
 
@@ -30,7 +30,7 @@ The diagram below shows how OpenCode coordinates this loop:
   </a>
 </div>
 
-Notice the return arrow: after the tools finish, control goes back to **Prepare model input**, not to the user. We will examine what goes into each request in [**Section 2: Context and Memory Management**]({{ '/lessons/harness-components/context-and-memory/' | relative_url }}).
+Notice the return arrow: after the tools finish, control goes back to **Prepare model input**, not to the user.
 
 [SessionRunnerLLM](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/session/runner/llm.ts#L186) coordinates this loop. One **iteration** prepares a model request, calls the model, and handles its response, including any requested tools.
 

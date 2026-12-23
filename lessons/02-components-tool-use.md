@@ -62,7 +62,7 @@ During registration, [tool/runtime.ts](https://github.com/anomalyco/opencode/blo
 
 ## 5.2 Before and After a Model Call
 
-**Before the call.** During the **Prepare model input** step ([Section 2.1]({{ '/lessons/harness-components/context-and-memory/#21-context-management-preparing-each-model-request' | relative_url }})), OpenCode filters the registered tools using the current mode's permissions—for example, excluding `write` in Plan mode under our Lab 1 settings ([Section 4.1]({{ '/lessons/harness-components/planning-and-execution/#41-plan-mode-read-only-boundaries-and-multi-turn-discussion' | relative_url }})). For each tool that remains available, OpenCode converts its stored definition into the API format and places its `inputSchema` under `function.parameters` inside the request's **`tools` array** (matching the `write` JSON block shown in Section 2.1).
+**Before the call.** OpenCode filters tools according to the current permissions, excluding `write` in [Plan mode under our Lab 1 settings]({{ '/lessons/harness-components/planning-and-execution/#41-plan-mode-read-only-boundaries-and-multi-turn-discussion' | relative_url }}). It then converts each available tool's definition into the API format, placing `inputSchema` under `function.parameters` in the [`tools` array]({{ '/lessons/harness-components/context-and-memory/#21-context-management-preparing-each-model-request' | relative_url }}).
 
 **After the response.** OpenCode [looks up each requested tool by name](https://github.com/anomalyco/opencode/blob/1097e2668b1e08ad63bdf0b1c4860b9bc01e420c/packages/core/src/tool.ts#L313) among the tools available for this request. In #14, both calls specify `function.name: "write"`.
 

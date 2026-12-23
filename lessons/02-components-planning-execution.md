@@ -10,7 +10,7 @@ permalink: /lessons/harness-components/planning-and-execution/
 
 In Lab 1, before writing `chunk_pdfs.py`, we switched to **Plan** mode ([#13]({{ '/downloads/lab1-trace-demo.html' | relative_url }}#/session/ses_e3b26034dffevfCDf3plyBVSPC/record/13){:target="_blank" rel="noopener"}). OpenCode proposed a design without touching any project files, and reminded us at the end of its reply to switch to **Build** before implementing. Only after we switched to **Build** ([#14–#20]({{ '/downloads/lab1-trace-demo.html' | relative_url }}#/session/ses_e3b26034dffevfCDf3plyBVSPC/record/14){:target="_blank" rel="noopener"}) did it create files and run tests.
 
-Separating **planning** from **execution** is a common **plan-and-execute** workflow across modern coding agents—including [**OpenCode**](https://opencode.ai/docs/agents/#built-ins) (`Plan` / `Build`), [**Claude Code**](https://code.claude.com/docs/en/common-workflows#plan-before-editing) (Plan Mode), and [**OpenAI Codex**](https://developers.openai.com/codex) (`/plan`).
+Many coding agents separate **planning** from **execution**, a workflow known as **plan-and-execute**.
 
 OpenCode implements **Plan** and **Build** as two built-in agents in the `/agents` menu. Switching between them changes the **tool permissions** that control what the model can do. OpenCode also adds a **built-in reminder prompt** (`<system-reminder>`) to tell the model how to behave in the new mode.
 
