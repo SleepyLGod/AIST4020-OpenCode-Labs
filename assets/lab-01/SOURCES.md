@@ -4,6 +4,18 @@ Screenshots illustrate OpenCode 2.2.0. No model text, approval state, or test
 result was rewritten inside an image. Terminal images are contiguous crops of
 native ANSI recordings replayed with xterm.js, not recreated interfaces.
 
+## CUHK connection walkthrough
+
+The `cuhk-*.png` terminal captures show OpenCode CLI 2.2.0 replayed with
+xterm.js 6.0.0. The red outline in `cuhk-config-path.png` marks the actual
+macOS configuration directory printed by `opencode debug paths config`.
+The startup and connection screens used an isolated home and a placeholder
+credential. The model picker lists both models from `downloads/opencode.json`;
+it does not demonstrate successful authentication or live model responses.
+
+`luna-hello.png` shows the live reply to the Section 1.4 prompt from
+`gpt-6-luna` (AIST4020, Default) via the CUHK API in an isolated session.
+
 ## Current Project Conversation: 2026-10-31
 
 Sections 2 and 3 now use one NVIDIA GLM-5.3-Flash conversation in a fresh copy of

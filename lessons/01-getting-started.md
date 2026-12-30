@@ -10,7 +10,8 @@ has_toc: false
 
 In this lab, we will use **[OpenCode](https://opencode.ai/)**, an open-source coding
 agent, to build a PDF processing tool from scratch without writing the application
-code ourselves. We will give it working instructions,
+code ourselves. First, we will connect OpenCode to the CUHK API.
+Then we will give it working instructions,
 install a Skill, discuss a plan, and let it implement and check the result.
 Lab 2 will explain the concepts and engineering behind the features we use here.
 

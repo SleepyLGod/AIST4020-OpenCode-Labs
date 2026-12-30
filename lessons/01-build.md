@@ -86,7 +86,7 @@ Return to the trace dashboard at [**http://127.0.0.1:3218**](http://127.0.0.1:32
 
 [![Recorded model calls in a completed PDF project session]({{ '/assets/lab-02/02.png' | relative_url }})]({{ '/assets/lab-02/02.png' | relative_url }}){:target="_blank" rel="noopener"}
 
-The screenshot shows a completed example run, which you can explore in [**Demo Trace from Lab 1**]({{ '/lessons/getting-started/trace/' | relative_url }}).
+We recorded the [**Demo Trace from Lab 1**]({{ '/lessons/getting-started/trace/' | relative_url }}) using GLM-5.3-Flash through NVIDIA. Your model may choose different tools or take a different number of steps.
 
 Each trace entry records **one model call**: OpenCode's request and the model's response. Your session title and record numbers may differ. In this example:
 

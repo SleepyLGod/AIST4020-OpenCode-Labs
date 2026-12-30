@@ -10,7 +10,10 @@ permalink: /lessons/getting-started/explore/
 
 Let’s vibe-code a project from scratch with OpenCode: build a tool that turns PDF papers into text chunks, saved as JSONL with metadata such as filenames and page numbers.
 
-Download and unzip [**opencode-lab1.zip**]({{ '/downloads/opencode-lab1.zip' | relative_url }}), then open the **opencode-lab1/** folder. It contains five PDF papers in **input/** and the project settings, but no program yet.
+*We used GLM-5.3-Flash via NVIDIA for the OpenCode screenshots and demo trace in Sections 2 and 3. Your results may differ.*
+{: .fs-3 }
+
+Download and unzip [**opencode-lab1.zip**]({{ '/downloads/opencode-lab1.zip' | relative_url }}), then open the **opencode-lab1/** folder. It contains five PDFs in **input/** and its own `opencode.json`. This file sets permissions for this project without changing your global settings.
 
 **Install the tracer:** We provide a tracer plugin that records OpenCode's model requests and responses in this project. Download [**opencode-tracer-0.1.1.tgz**]({{ '/downloads/opencode-tracer-0.1.1.tgz' | relative_url }}), then place it inside **opencode-lab1/**.
 
